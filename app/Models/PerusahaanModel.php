@@ -71,7 +71,7 @@ class PerusahaanModel extends Model
             'gagal' => 0,
             'manual_edit' => 0,
             'tanpa_produk' => 0,        // BARU
-            'sumber_tidak_ada' => 0,
+            'sumber_tidak_ada' => 0,    
             'total_dianalisis' => 0,
             'total_produk' => 0,
         ];
