@@ -24,7 +24,7 @@ class LaporanSmtpController extends BaseController
 
         $smtpList = $smtpModel->orderBy('is_active', 'DESC')->orderBy('nama', 'ASC')->findAll();
         $aktif = $smtpModel->getActive();
-        $aktifId = (int) ($aktif['id'] ?? 0);
+        $aktifId = (int) ($aktif['id_smtp_setting'] ?? 0);
 
         $kuotaDefault = (int) env('EMAIL_DAILY_LIMIT', 500);
         $punyaKolom = $db->fieldExists('kuota_harian', 'smtp_settings');
@@ -35,14 +35,14 @@ class LaporanSmtpController extends BaseController
         $param = $this->request->getGet('smtp_id');
         $pilihId = ($param === null || $param === '') ? $aktifId : (int) $param;
 
-        $idValid = array_map('intval', array_column($smtpList, 'id'));
+        $idValid = array_map('intval', array_column($smtpList, 'id_smtp_setting'));
         if ($pilihId !== 0 && !in_array($pilihId, $idValid, true)) {
             $pilihId = $aktifId;
         }
 
         $namaPilihan = 'Semua SMTP';
         foreach ($smtpList as $s) {
-            if ((int) $s['id'] === $pilihId) {
+            if ((int) $s['id_smtp_setting'] === $pilihId) {
                 $namaPilihan = $s['nama'] ?? 'SMTP';
             }
         }
@@ -54,13 +54,13 @@ class LaporanSmtpController extends BaseController
         $sum = ['kuota' => 0, 'terpakai' => 0, 'sisa' => 0];
 
         foreach ($smtpList as $s) {
-            $id = (int) $s['id'];
+            $id = (int) $s['id_smtp_setting'];
             $kuota = $this->kuotaSmtp($s, $kuotaDefault, $punyaKolom);
             $terpakai = (int) ($harian[$id]['terkirim'] ?? 0);
             $sisa = max(0, $kuota - $terpakai);
 
             $baris[] = [
-                'id' => $id,
+                'id_smtp_setting' => $id,
                 'nama' => $s['nama'] ?? '-',
                 'from_email' => $s['from_email'] ?? '-',
                 'aktif' => (int) ($s['is_active'] ?? 0) === 1,
@@ -102,7 +102,7 @@ class LaporanSmtpController extends BaseController
             return (int) $smtp['kuota_harian'];
         }
 
-        $env = (int) env('EMAIL_KUOTA_SMTP_' . (int) $smtp['id'], 0);
+        $env = (int) env('EMAIL_KUOTA_SMTP_' . (int) $smtp['id_smtp_setting'], 0);
 
         return $env > 0 ? $env : $default;
     }
@@ -123,8 +123,8 @@ class LaporanSmtpController extends BaseController
                 "SUM(r.jenis_aktivitas = 'gagal' AND (r.detail_aktivitas IS NULL OR r.detail_aktivitas NOT LIKE 'Tidak dikirim:%')) AS gagal",
                 false
             )
-            ->join('penerima_kampanye p', 'p.id = r.penerima_kampanye_id')
-            ->join('kampanye_email k', 'k.id = p.kampanye_email_id');
+            ->join('penerima_kampanye p', 'p.id_penerima_kampanye = r.penerima_kampanye_id')
+            ->join('kampanye_email k', 'k.id_kampanye_email = p.kampanye_email_id');
 
         if ($sejak !== null) {
             $b->where('r.terjadi_pada >=', $sejak);
@@ -188,8 +188,8 @@ class LaporanSmtpController extends BaseController
                 "SUM(r.jenis_aktivitas = 'gagal' AND (r.detail_aktivitas IS NULL OR r.detail_aktivitas NOT LIKE 'Tidak dikirim:%')) AS gagal",
                 false
             )
-            ->join('penerima_kampanye p', 'p.id = r.penerima_kampanye_id', 'left')
-            ->join('kampanye_email k', 'k.id = p.kampanye_email_id', 'left')
+            ->join('penerima_kampanye p', 'p.id_penerima_kampanye = r.penerima_kampanye_id', 'left')
+            ->join('kampanye_email k', 'k.id_kampanye_email = p.kampanye_email_id', 'left')
             ->where('r.terjadi_pada >=', $tanggalMulai)
             ->where('r.terjadi_pada <', $tanggalBerikutnya);
 

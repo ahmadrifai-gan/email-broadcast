@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class JobModel extends Model
 {
     protected $table         = 'extract_jobs';
-    protected $primaryKey    = 'id';
+    protected $primaryKey    = 'id_extract_job';
     protected $returnType    = 'array';
     protected $useTimestamps = true;
 

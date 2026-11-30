@@ -180,7 +180,7 @@ const dtH = $('#tblHasil').DataTable({
         { data:'label', render:(d) => esc(d || '-') },
         { data:null, className:'text-center', render:(d,t,r) => { const s = hasilStatus(r); return t === 'display' ? `<span class="label label-${HS_CLASS[s]}">${esc(s)}</span>` : s; } },
         { data:null, orderable:false, className:'text-center', render:(d,t,r) => (hasilStatus(r) === 'Belum dipakai'
-            ? `<button class="btn btn-xs btn-success btn-pakai" data-id="${r.id}"><i class="fa fa-check"></i> Pakai</button> ` : '') + detailBtn(r.job_id, r.kontak_id) }
+            ? `<button class="btn btn-xs btn-success btn-pakai" data-id="${r.id_email}"><i class="fa fa-check"></i> Pakai</button> ` : '') + detailBtn(r.job_id, r.id_perusahaan) }
     ]
 });
 
@@ -195,7 +195,7 @@ const dtR = $('#tblRiwayat').DataTable({
         { data:'found_count', className:'text-center', render:(d) => num(d) },
         { data:'note', className:'note-cell', render:(d,t) => t === 'display' ? (d ? `<span title="${esc(d)}">${esc(d)}</span>` : '<span class="text-muted">-</span>') : (d || '') },
         { data:'processed_at', render:(d) => esc(d || '-') },
-        { data:null, orderable:false, className:'text-center', render:(d,t,r) => detailBtn(r.job_id, r.kontak_id) }
+        { data:null, orderable:false, className:'text-center', render:(d,t,r) => detailBtn(r.job_id, r.id_perusahaan) }
     ]
 });
 
@@ -203,7 +203,7 @@ const dtJ = $('#tblJobs').DataTable({
     data: [], deferRender: true, autoWidth: false, order: [], pageLength: 10,
     language: { ...LANG, emptyTable:'Belum ada proses pencarian.' },
     columns: [
-        { data:'id', className:'text-center', render:(d) => '#' + d },
+        { data:'id_extract_job', className:'text-center', render:(d) => '#' + d },
         { data:'created_at', render:(d) => esc(d || '-') },
         { data:'status', className:'text-center', render:(d, t) => { const m = JOB_MAP[d] || [d, 'default']; return t === 'display' ? `<span class="label label-${m[1]}">${esc(m[0])}</span>` : d; } },
         { data:'processed_count', className:'text-center', render:(d, t, r) => `${num(d)} / ${num(r.total)}` },
@@ -212,7 +212,7 @@ const dtJ = $('#tblJobs').DataTable({
         { data:'tokens_used', className:'text-right', render:(d) => num(d) },
         { data:'token_mode', render:(d, t, r) => (d === 'per_batch' ? `Reset tiap batch (${num(r.token_limit)}/batch)` : `Akumulatif (maks ${num(r.token_limit)})`) + (Number(r.daily_limit) > 0 ? `<br><small class="text-muted">Harian: ${num(r.daily_limit)}/hari</small>` : '') },
         { data:'model', render:(d) => esc(d || '-') },
-        { data:null, orderable:false, className:'text-center', render:(d, t, r) => `<a class="btn btn-xs btn-primary" href="${DETAIL_BASE}/${r.id}"><i class="fa fa-list-alt"></i> Lihat Detail</a>` }
+        { data:null, orderable:false, className:'text-center', render:(d, t, r) => `<a class="btn btn-xs btn-primary" href="${DETAIL_BASE}/${r.id_extract_job}"><i class="fa fa-list-alt"></i> Lihat Detail</a>` }
     ]
 });
 
@@ -224,7 +224,7 @@ $('#fRiwayat').on('change', function () { dtR.column(2).search(this.value ? '^' 
 $('#tblHasil tbody').on('click', '.btn-pakai', async function () {
     const id = Number(this.dataset.id);
     try {
-        await api('/pakai', { id });
+        await api('/pakai', { id_email: id });
         Toast.fire({ icon:'success', title:'Email dipakai' });
         sig = '';
         tick();
@@ -266,7 +266,7 @@ async function tick() {
         $('#workerWarn').toggle(busy && !r.worker);
         $('#loadErr').text('');
 
-        const s = [j.id, j.status, j.processed_count, j.found_count, st.hasil_total, st.hasil_belum_dipakai].join(':');
+        const s = [j.id_extract_job, j.status, j.processed_count, j.found_count, st.hasil_total, st.hasil_belum_dipakai].join(':');
         if (s !== sig) {
             sig = s;
             const [h, rw, jb] = await Promise.all([api('/hasil'), api('/riwayat'), api('/jobs')]);

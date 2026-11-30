@@ -20,7 +20,7 @@ class KategoriController extends BaseController
     {
         $data = [
             'title'    => 'Data Kategori Template Email',
-            'kategori' => $this->model->orderBy('id', 'DESC')->findAll(),
+            'kategori' => $this->model->orderBy('id_kategori_template_email', 'DESC')->findAll(),
         ];
 
         return view('kategori_template_email/index', $data);
@@ -64,7 +64,7 @@ class KategoriController extends BaseController
         }
 
         $rules = [
-            'nama_kategori' => "required|min_length[3]|max_length[100]|is_unique[kategori_template_email.nama_kategori,id,{$id}]",
+            'nama_kategori' => "required|min_length[3]|max_length[100]|is_unique[kategori_template_email.nama_kategori,id_kategori_template_email,{$id}]",
             'status'        => 'required|in_list[aktif,nonaktif]',
         ];
 

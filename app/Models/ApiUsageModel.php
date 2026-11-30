@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class ApiUsageModel extends Model
 {
     protected $table = 'api_usage';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'id_api_usage';
     protected $allowedFields = ['api_key', 'date', 'used_today', 'is_limit', 'limit_message', 'last_used_at'];
     protected $useTimestamps = false;
 
@@ -40,7 +40,7 @@ class ApiUsageModel extends Model
         $usage = $this->where(['api_key' => $apiKey, 'date' => $today])->first();
 
         if ($usage) {
-            $this->update($usage['id'], [
+            $this->update($usage['id_api_usage'], [
                 'used_today' => $usage['used_today'] + 1,
                 'last_used_at' => date('Y-m-d H:i:s')
             ]);
@@ -60,7 +60,7 @@ class ApiUsageModel extends Model
         $usage = $this->where(['api_key' => $apiKey, 'date' => $today])->first();
 
         if ($usage) {
-            $this->update($usage['id'], [
+            $this->update($usage['id_api_usage'], [
                 'is_limit' => 1,
                 'limit_message' => $message
             ]);

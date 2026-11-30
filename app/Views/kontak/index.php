@@ -122,10 +122,10 @@
                                 <?php foreach ($companies as $comp): ?>
                                     <tr>
                                         <td class="cell">
-                                            <input type="checkbox" class="form-check-input row-select" value="<?= $comp['id'] ?>" onclick="updateSelectedCount()">
+                                            <input type="checkbox" class="form-check-input row-select" value="<?= $comp['id_perusahaan'] ?>" onclick="updateSelectedCount()">
                                         </td>
                                         <td class="cell text-muted small">
-                                            <?= esc($comp['nomor_excel'] ?: $comp['id']) ?>
+                                            <?= esc($comp['nomor_excel'] ?: $comp['id_perusahaan']) ?>
                                         </td>
                                         <td class="cell fw-semibold text-dark">
                                             <?= esc($comp['nama_perusahaan']) ?>
@@ -183,13 +183,13 @@
                                         </td>
                                         <td class="cell text-center">
                                             <div class="btn-group btn-group-sm">
-                                                <button type="button" class="btn btn-light border" onclick="showCompanyDetail(<?= $comp['id'] ?>)" title="Lihat Detail">
+                                                <button type="button" class="btn btn-light border" onclick="showCompanyDetail(<?= $comp['id_perusahaan'] ?>)" title="Lihat Detail">
                                                     <i class="fa-solid fa-eye text-primary"></i>
                                                 </button>
-                                                <button type="button" class="btn btn-light border" onclick="analyzeSingleCompany(<?= $comp['id'] ?>, '<?= esc($comp['nama_perusahaan'], 'js') ?>')" title="Analisis Ulang AI">
+                                                <button type="button" class="btn btn-light border" onclick="analyzeSingleCompany(<?= $comp['id_perusahaan'] ?>, '<?= esc($comp['nama_perusahaan'], 'js') ?>')" title="Analisis Ulang AI">
                                                     <i class="fa-solid fa-robot text-success"></i>
                                                 </button>
-                                                <button type="button" class="btn btn-light border" onclick="openEditProductModal(<?= $comp['id'] ?>)" title="Edit Produk Manual">
+                                                <button type="button" class="btn btn-light border" onclick="openEditProductModal(<?= $comp['id_perusahaan'] ?>)" title="Edit Produk Manual">
                                                     <i class="fa-solid fa-pen-to-square text-info"></i>
                                                 </button>
                                                 <?php
@@ -197,14 +197,14 @@
                                                 $canImport = in_array($comp['status_analisis'], ['sukses', 'manual_edit'], true) && $prodCount > 0;
                                                 ?>
                                                 <button type="button" class="btn btn-light border btn-import-supplier"
-                                                    data-id="<?= $comp['id'] ?>"
+                                                    data-id="<?= $comp['id_perusahaan'] ?>"
                                                     data-name="<?= esc($comp['nama_perusahaan'], 'attr') ?>"
                                                     data-status="<?= esc($comp['status_analisis'], 'attr') ?>"
                                                     data-products="<?= $prodCount ?>"
                                                     title="<?= $canImport ? 'Import ke Supplier (' . $prodCount . ' produk)' : ($prodCount === 0 ? 'Belum ada produk hasil AI (Klik Analisis AI terlebih dahulu)' : 'Status analisis: ' . $comp['status_analisis']) ?>">
                                                     <i class="fa-solid fa-file-import <?= $canImport ? 'text-success' : 'text-secondary opacity-50' ?>"></i>
                                                 </button>
-                                                <a href="<?= base_url('admin/analyzer/perusahaan/delete/' . $comp['id']) ?>" class="btn btn-light border" onclick="return confirm('Apakah Anda yakin ingin menghapus perusahaan ini?');" title="Hapus">
+                                                <a href="<?= base_url('admin/analyzer/perusahaan/delete/' . $comp['id_perusahaan']) ?>" class="btn btn-light border" onclick="return confirm('Apakah Anda yakin ingin menghapus perusahaan ini?');" title="Hapus">
                                                     <i class="fa-solid fa-trash text-danger"></i>
                                                 </a>
                                             </div>

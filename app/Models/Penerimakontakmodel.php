@@ -12,7 +12,7 @@ namespace App\Models;
  *   - Berhasil          = penerima_kampanye.status_pengiriman = 'terkirim'
  *   - Gagal             = penerima_kampanye.status_pengiriman = 'gagal'
  *   - Menunggu          = status selain 'terkirim' dan 'gagal'
- *   - Kontak bermasalah = (pernah gagal DAN belum pernah berhasil) ATAU kontak_email.jumlah_tidak_terkirim > 0
+ *   - Kontak bermasalah = (pernah gagal DAN belum pernah berhasil) ATAU tb_perusahaan.jumlah_tidak_terkirim > 0
  */
 class PenerimaKontakModel
 {
@@ -30,12 +30,12 @@ class PenerimaKontakModel
 
     public function semuaKategori(): array
     {
-        return $this->rows('SELECT id, nama FROM kategori ORDER BY nama ASC');
+        return $this->rows('SELECT id_kategori, nama FROM kategori ORDER BY nama ASC');
     }
 
     public function opsiKampanye(): array
     {
-        return $this->rows('SELECT id, nama_kampanye, dibuat_pada FROM kampanye_email ORDER BY id DESC');
+        return $this->rows('SELECT id_kampanye_email, nama_kampanye, dibuat_pada FROM kampanye_email ORDER BY id_kampanye_email DESC');
     }
 
     /** Kondisi periode & kampanye pada tabel penerima_kampanye. */
@@ -54,10 +54,10 @@ class PenerimaKontakModel
     private function statistikKontak(array $f): array
     {
         [$w, $b] = $this->kondisiPenerima($f, 'pk');
-        array_unshift($w, 'pk.kontak_email_id IS NOT NULL');
+        array_unshift($w, 'pk.id_perusahaan IS NOT NULL');
 
         $sql = "(
-            SELECT pk.kontak_email_id,
+            SELECT pk.id_perusahaan,
                    COUNT(*) AS total_kirim,
                    SUM(pk.status_pengiriman = 'terkirim') AS berhasil,
                    SUM(pk.status_pengiriman = 'gagal')    AS gagal,
@@ -65,8 +65,8 @@ class PenerimaKontakModel
                    MAX(pk.terkirim_pada)                  AS terakhir_terkirim
             FROM penerima_kampanye pk
             WHERE " . implode(' AND ', $w) . "
-            GROUP BY pk.kontak_email_id
-        ) s ON s.kontak_email_id = c.id";
+            GROUP BY pk.id_perusahaan
+        ) s ON s.id_perusahaan = c.id_perusahaan";
 
         return [$sql, $b];
     }
@@ -115,7 +115,7 @@ class PenerimaKontakModel
                    SUM(" . $this->sqlBermasalah() . ")                    AS bermasalah,
                    SUM(" . self::SQL_BERHASIL . ")                        AS email_berhasil,
                    SUM(" . self::SQL_GAGAL . ")                           AS email_gagal
-            FROM kontak_email c
+            FROM tb_perusahaan c
             LEFT JOIN $subSql
             $where
         ";
@@ -141,8 +141,8 @@ class PenerimaKontakModel
                    SUM(" . $this->sqlBermasalah() . ") AS bermasalah,
                    SUM(" . self::SQL_BERHASIL . ")     AS email_berhasil,
                    SUM(" . self::SQL_GAGAL . ")        AS email_gagal
-            FROM kontak_email c
-            LEFT JOIN kategori kt ON kt.id = c.kategori_id
+            FROM tb_perusahaan c
+            LEFT JOIN kategori kt ON kt.id_kategori = c.kategori_id
             LEFT JOIN $subSql
             GROUP BY COALESCE(c.kategori_id, 0), COALESCE(kt.nama, 'Tanpa kategori')
         ";
@@ -153,7 +153,7 @@ class PenerimaKontakModel
 
         // Tambahkan kategori yang belum punya kontak (0 kontak)
         foreach ($this->semuaKategori() as $kat) {
-            $id = (int) $kat['id'];
+            $id = (int) $kat['id_kategori'];
             if (!isset($hasil[$id])) {
                 $hasil[$id] = [
                     'kategori_id' => $id, 'nama' => $kat['nama'], 'jumlah_kontak' => 0,
@@ -184,7 +184,7 @@ class PenerimaKontakModel
         $where = $w ? 'WHERE ' . implode(' AND ', $w) : '';
 
         $sql = "
-            SELECT c.id, c.nama, c.nama_perusahaan, c.email, c.no_hp, c.kota_kabupaten, c.provinsi,
+            SELECT c.id_perusahaan, c.nama, c.nama_perusahaan, c.email, c.no_hp, c.kota_kabupaten, c.provinsi,
                    c.jumlah_tidak_terkirim, c.kategori_id,
                    COALESCE(kt.nama, 'Tanpa kategori') AS kategori_nama,
                    " . self::SQL_TOTAL . "    AS total_kirim,
@@ -192,11 +192,11 @@ class PenerimaKontakModel
                    " . self::SQL_GAGAL . "    AS gagal,
                    COALESCE(s.jml_kampanye, 0) AS jml_kampanye,
                    s.terakhir_terkirim
-            FROM kontak_email c
-            LEFT JOIN kategori kt ON kt.id = c.kategori_id
+            FROM tb_perusahaan c
+            LEFT JOIN kategori kt ON kt.id_kategori = c.kategori_id
             LEFT JOIN $subSql
             $where
-            ORDER BY c.nama ASC, c.id ASC
+            ORDER BY c.nama ASC, c.id_perusahaan ASC
         ";
 
         return $this->rows($sql, array_merge($subBinds, $bk));
@@ -226,7 +226,7 @@ class PenerimaKontakModel
         [$where, $b] = $this->wherePenerima($f);
         $sql = "SELECT COUNT(*) AS jml
                 FROM penerima_kampanye pk
-                LEFT JOIN kontak_email c ON c.id = pk.kontak_email_id
+                LEFT JOIN tb_perusahaan c ON c.id_perusahaan = pk.id_perusahaan
                 $where";
         return (int) ($this->rows($sql, $b)[0]['jml'] ?? 0);
     }
@@ -238,18 +238,18 @@ class PenerimaKontakModel
         $lim = $limit ? 'LIMIT ' . (int) $limit : '';
 
         $sql = "
-            SELECT pk.id, pk.kampanye_email_id, k.nama_kampanye,
-                   pk.alamat_email_penerima, pk.nama_penerima, pk.kontak_email_id,
+            SELECT pk.id_penerima_kampanye, pk.kampanye_email_id, k.nama_kampanye,
+                   pk.alamat_email_penerima, pk.nama_penerima, pk.id_perusahaan,
                    COALESCE(kt.nama, 'Tanpa kategori') AS kategori_nama,
                    pk.status_pengiriman, pk.jumlah_percobaan, pk.terkirim_pada, pk.dibuat_pada,
                    COALESCE(pk.terkirim_pada, pk.dibuat_pada) AS waktu,
                    CASE WHEN pk.status_pengiriman = 'gagal' THEN pk.pesan_kesalahan END AS pesan_kesalahan
             FROM penerima_kampanye pk
-            JOIN kampanye_email k      ON k.id  = pk.kampanye_email_id
-            LEFT JOIN kontak_email c   ON c.id  = pk.kontak_email_id
-            LEFT JOIN kategori kt      ON kt.id = c.kategori_id
+            JOIN kampanye_email k      ON k.id_kampanye_email  = pk.kampanye_email_id
+            LEFT JOIN tb_perusahaan c   ON c.id_perusahaan  = pk.id_perusahaan
+            LEFT JOIN kategori kt      ON kt.id_kategori = c.kategori_id
             $where
-            ORDER BY COALESCE(pk.terkirim_pada, pk.dibuat_pada) DESC, pk.id DESC
+            ORDER BY COALESCE(pk.terkirim_pada, pk.dibuat_pada) DESC, pk.id_penerima_kampanye DESC
             $lim
         ";
 

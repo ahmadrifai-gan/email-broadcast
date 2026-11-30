@@ -319,7 +319,7 @@ let focusDone = false;
 function applyFocus(items) {
     if (!FOCUS_ID || focusDone) return;
     focusDone = true;
-    const it = items.find(x => Number(x.id) === FOCUS_ID);
+    const it = items.find(x => Number(x.id_perusahaan) === FOCUS_ID);
     if (!it) return;
     const name = it.nama_perusahaan || it.nama || '';
     dtI.search(name).draw();

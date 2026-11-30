@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class KampanyeEmailModel extends Model
 {
     protected $table            = 'kampanye_email';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_kampanye_email';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $allowedFields    = [
@@ -42,9 +42,9 @@ class KampanyeEmailModel extends Model
         return $this->select('kampanye_email.*, template_email.nama_template,
                               smtp_settings.nama       AS smtp_nama,
                               smtp_settings.from_email AS smtp_from')
-            ->join('template_email', 'template_email.id = kampanye_email.template_email_id', 'left')
-            ->join('smtp_settings',  'smtp_settings.id  = kampanye_email.smtp_setting_id',   'left')
-            ->orderBy('kampanye_email.id', 'DESC')
+            ->join('template_email', 'template_email.id_template_email = kampanye_email.template_email_id', 'left')
+            ->join('smtp_settings',  'smtp_settings.id_smtp_setting  = kampanye_email.smtp_setting_id',   'left')
+            ->orderBy('kampanye_email.id_kampanye_email', 'DESC')
             ->findAll();
     }
 }

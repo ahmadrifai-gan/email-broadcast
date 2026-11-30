@@ -69,11 +69,11 @@ $modalAksi = session()->getFlashdata('modal_aksi'); // terisi jika validasi gaga
                                 <button type="button" class="btn btn-warning btn-xs"
                                         data-toggle="modal" data-target="#modalKategori"
                                         data-judul="Ubah Kategori"
-                                        data-aksi="<?= site_url('kategori/perbarui/' . $k['id']) ?>"
+                                        data-aksi="<?= site_url('kategori/perbarui/' . $k['id_kategori']) ?>"
                                         data-nama="<?= esc($k['nama'], 'attr') ?>">
                                     <i class="fa fa-pencil"></i> Ubah
                                 </button>
-                                <form action="<?= site_url('kategori/hapus/' . $k['id']) ?>" method="post" style="display:inline"
+                                <form action="<?= site_url('kategori/hapus/' . $k['id_kategori']) ?>" method="post" style="display:inline"
                                       onsubmit="return confirm('Hapus kategori ini?')">
                                     <?= csrf_field() ?>
                                     <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-trash"></i> Hapus</button>

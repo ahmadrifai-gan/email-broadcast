@@ -15,7 +15,7 @@ class KategoriKontakController extends BaseController
 
     private function aturan(?int $id = null): array
     {
-        $unik = $id ? "is_unique[kategori.nama,id,{$id}]" : 'is_unique[kategori.nama]';
+        $unik = $id ? "is_unique[kategori.nama,id_kategori,{$id}]" : 'is_unique[kategori.nama]';
 
         return [
             'nama' => [
