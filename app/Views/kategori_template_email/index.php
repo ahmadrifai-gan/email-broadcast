@@ -64,14 +64,14 @@
                                         class="btn btn-warning btn-xs btn-edit"
                                         data-toggle="modal"
                                         data-target="#editModal"
-                                        data-id="<?= $k['id'] ?>"
+                                        data-id="<?= $k['id_kategori_template_email'] ?>"
                                         data-nama="<?= esc($k['nama_kategori']) ?>"
                                         data-deskripsi="<?= esc($k['deskripsi']) ?>"
                                         data-status="<?= $k['status'] ?>">
                                     <i class="fa fa-edit"></i>
                                 </button>
 
-                                <form action="<?= base_url('kategori-template-email/delete/' . $k['id']) ?>"
+                                <form action="<?= base_url('kategori-template-email/delete/' . $k['id_kategori_template_email']) ?>"
                                       method="post"
                                       class="form-delete"
                                       style="display:inline">

@@ -93,11 +93,11 @@
                                 <td><?= esc($t['dibuat_pada'] ?? '-') ?></td>
                                 <td><?= esc($t['diperbarui_pada'] ?? '-') ?></td>
                                 <td class="text-center">
-                                    <a href="<?= base_url('template-email/edit/' . $t['id']) ?>" class="btn btn-warning btn-xs" title="Edit">
+                                    <a href="<?= base_url('template-email/edit/' . $t['id_template_email']) ?>" class="btn btn-warning btn-xs" title="Edit">
                                         <i class="fa fa-edit"></i>
                                     </a>
 
-                                    <form action="<?= base_url('template-email/delete/' . $t['id']) ?>" method="post" class="inline-form" style="display:inline;">
+                                    <form action="<?= base_url('template-email/delete/' . $t['id_template_email']) ?>" method="post" class="inline-form" style="display:inline;">
                                         <?= csrf_field() ?>
                                         <button type="button" class="btn btn-danger btn-xs btn-hapus" data-nama="<?= esc($t['nama_template']) ?>" title="Hapus">
                                             <i class="fa fa-trash"></i>

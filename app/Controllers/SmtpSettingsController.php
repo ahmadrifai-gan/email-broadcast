@@ -38,7 +38,7 @@ class SmtpSettingsController extends BaseController
     {
         return view('smtp_settings/index', [
             'title' => 'Konfigurasi SMTP',
-            'items' => $this->model->orderBy('is_active', 'DESC')->orderBy('id', 'ASC')->findAll(),
+            'items' => $this->model->orderBy('is_active', 'DESC')->orderBy('id_smtp_setting', 'ASC')->findAll(),
         ]);
     }
 
@@ -120,7 +120,7 @@ class SmtpSettingsController extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $dup = $this->model->where('nama', $post['nama'])->where('id !=', $id)->first();
+        $dup = $this->model->where('nama', $post['nama'])->where('id_smtp_setting !=', $id)->first();
         if ($dup) {
             return redirect()->back()->withInput()->with('error', 'Nama konfigurasi sudah digunakan.');
         }

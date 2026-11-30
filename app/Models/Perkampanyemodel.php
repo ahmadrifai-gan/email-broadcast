@@ -29,18 +29,18 @@ class PerKampanyeModel
 
     public function opsiKampanye(): array
     {
-        return $this->rows('SELECT id, nama_kampanye, status, jumlah_penerima, dibuat_pada
-                            FROM kampanye_email ORDER BY id DESC');
+        return $this->rows('SELECT id_kampanye_email, nama_kampanye, status, jumlah_penerima, dibuat_pada
+                            FROM kampanye_email ORDER BY id_kampanye_email DESC');
     }
 
     public function kampanye(int $id): ?array
     {
         return $this->row("
-            SELECT k.*, t.nama_template, s.nama AS smtp_nama, s.from_email AS smtp_from
+            SELECT k.*, k.id_kampanye_email, t.nama_template, s.nama AS smtp_nama, s.from_email AS smtp_from
             FROM kampanye_email k
-            LEFT JOIN template_email t ON t.id = k.template_email_id
-            LEFT JOIN smtp_settings  s ON s.id = k.smtp_setting_id
-            WHERE k.id = ?
+            LEFT JOIN template_email t ON t.id_template_email = k.template_email_id
+            LEFT JOIN smtp_settings  s ON s.id_smtp_setting = k.smtp_setting_id
+            WHERE k.id_kampanye_email = ?
         ", [$id]);
     }
 
@@ -75,7 +75,7 @@ class PerKampanyeModel
                    MIN(r.terjadi_pada) AS awal,
                    MAX(r.terjadi_pada) AS akhir
             FROM riwayat_pengiriman_email r
-            JOIN penerima_kampanye pk ON pk.id = r.penerima_kampanye_id
+            JOIN penerima_kampanye pk ON pk.id_penerima_kampanye = r.penerima_kampanye_id
             WHERE pk.kampanye_email_id = ?
         ", [$id]);
 
@@ -103,7 +103,7 @@ class PerKampanyeModel
                    SUM(r.jenis_aktivitas = 'terkirim') AS terkirim,
                    SUM(r.jenis_aktivitas = 'gagal')    AS gagal
             FROM riwayat_pengiriman_email r
-            JOIN penerima_kampanye pk ON pk.id = r.penerima_kampanye_id
+            JOIN penerima_kampanye pk ON pk.id_penerima_kampanye = r.penerima_kampanye_id
             WHERE pk.kampanye_email_id = ?
             GROUP BY bucket
             ORDER BY bucket ASC
@@ -115,7 +115,7 @@ class PerKampanyeModel
     public function perPutaran(int $id): array
     {
         return $this->rows("
-            SELECT j.id, j.putaran_ke, j.waktu_kirim, j.status, j.dimulai_pada, j.selesai_pada,
+            SELECT j.id_jadwal_kampanye, j.putaran_ke, j.waktu_kirim, j.status, j.dimulai_pada, j.selesai_pada,
                    COALESCE(p.total,    j.jumlah_penerima) AS total,
                    COALESCE(p.berhasil, j.jumlah_berhasil) AS berhasil,
                    COALESCE(p.gagal,    j.jumlah_gagal)    AS gagal,
@@ -132,7 +132,7 @@ class PerKampanyeModel
                 FROM penerima_kampanye
                 WHERE kampanye_email_id = ?
                 GROUP BY jadwal_kampanye_id
-            ) p ON p.jadwal_kampanye_id = j.id
+            ) p ON p.jadwal_kampanye_id = j.id_jadwal_kampanye
             WHERE j.kampanye_email_id = ?
             ORDER BY j.putaran_ke ASC
         ", [$id, $id]);
@@ -147,8 +147,8 @@ class PerKampanyeModel
                    SUM(pk.status_pengiriman = 'gagal')    AS gagal,
                    SUM(pk.status_pengiriman NOT IN ('terkirim','gagal')) AS menunggu
             FROM penerima_kampanye pk
-            LEFT JOIN kontak_email c ON c.id  = pk.kontak_email_id
-            LEFT JOIN kategori    kt ON kt.id = c.kategori_id
+            LEFT JOIN tb_perusahaan c ON c.id_perusahaan  = pk.id_perusahaan
+            LEFT JOIN kategori    kt ON kt.id_kategori = c.kategori_id
             WHERE pk.kampanye_email_id = ?
             GROUP BY COALESCE(kt.nama, 'Tanpa kategori')
             ORDER BY total DESC, nama ASC
@@ -167,17 +167,17 @@ class PerKampanyeModel
         }
 
         return $this->rows("
-            SELECT pk.id, pk.alamat_email_penerima, pk.nama_penerima, pk.status_pengiriman,
+            SELECT pk.id_penerima_kampanye, pk.alamat_email_penerima, pk.nama_penerima, pk.status_pengiriman,
                    pk.jumlah_percobaan, pk.terkirim_pada, pk.id_pesan_penyedia,
                    j.putaran_ke,
                    COALESCE(kt.nama, 'Tanpa kategori') AS kategori_nama,
                    CASE WHEN pk.status_pengiriman = 'gagal' THEN pk.pesan_kesalahan END AS pesan_kesalahan
             FROM penerima_kampanye pk
-            LEFT JOIN jadwal_kampanye j ON j.id  = pk.jadwal_kampanye_id
-            LEFT JOIN kontak_email    c ON c.id  = pk.kontak_email_id
-            LEFT JOIN kategori       kt ON kt.id = c.kategori_id
+            LEFT JOIN jadwal_kampanye j ON j.id_jadwal_kampanye  = pk.jadwal_kampanye_id
+            LEFT JOIN tb_perusahaan    c ON c.id_perusahaan  = pk.id_perusahaan
+            LEFT JOIN kategori       kt ON kt.id_kategori = c.kategori_id
             WHERE " . implode(' AND ', $w) . "
-            ORDER BY pk.id ASC
+            ORDER BY pk.id_penerima_kampanye ASC
         ", $b);
     }
 
@@ -186,13 +186,13 @@ class PerKampanyeModel
         $lim = $limit ? 'LIMIT ' . (int) $limit : '';
 
         return $this->rows("
-            SELECT r.id, r.terjadi_pada, r.jenis_aktivitas, r.penyedia_email, r.id_pesan_penyedia,
-                   pk.id AS penerima_id, pk.alamat_email_penerima,
+            SELECT r.id_riwayat_pengiriman_email, r.terjadi_pada, r.jenis_aktivitas, r.penyedia_email, r.id_pesan_penyedia,
+                   pk.id_penerima_kampanye AS penerima_id, pk.alamat_email_penerima,
                    CASE WHEN r.jenis_aktivitas = 'gagal' THEN r.detail_aktivitas END AS detail_gagal
             FROM riwayat_pengiriman_email r
-            JOIN penerima_kampanye pk ON pk.id = r.penerima_kampanye_id
+            JOIN penerima_kampanye pk ON pk.id_penerima_kampanye = r.penerima_kampanye_id
             WHERE pk.kampanye_email_id = ?
-            ORDER BY r.terjadi_pada DESC, r.id DESC
+            ORDER BY r.terjadi_pada DESC, r.id_riwayat_pengiriman_email DESC
             $lim
         ", [$id]);
     }
@@ -202,7 +202,7 @@ class PerKampanyeModel
         return (int) ($this->row("
             SELECT COUNT(*) AS jml
             FROM riwayat_pengiriman_email r
-            JOIN penerima_kampanye pk ON pk.id = r.penerima_kampanye_id
+            JOIN penerima_kampanye pk ON pk.id_penerima_kampanye = r.penerima_kampanye_id
             WHERE pk.kampanye_email_id = ?
         ", [$id])['jml'] ?? 0);
     }
@@ -210,14 +210,14 @@ class PerKampanyeModel
     public function kirimGanda(int $id): array
     {
         return $this->rows("
-            SELECT pk.id, pk.alamat_email_penerima, pk.nama_penerima,
+            SELECT pk.id_penerima_kampanye, pk.alamat_email_penerima, pk.nama_penerima,
                    COUNT(*) AS kali, MIN(r.terjadi_pada) AS pertama, MAX(r.terjadi_pada) AS terakhir
             FROM riwayat_pengiriman_email r
-            JOIN penerima_kampanye pk ON pk.id = r.penerima_kampanye_id
+            JOIN penerima_kampanye pk ON pk.id_penerima_kampanye = r.penerima_kampanye_id
             WHERE pk.kampanye_email_id = ? AND r.jenis_aktivitas = 'terkirim'
-            GROUP BY pk.id, pk.alamat_email_penerima, pk.nama_penerima
+            GROUP BY pk.id_penerima_kampanye, pk.alamat_email_penerima, pk.nama_penerima
             HAVING COUNT(*) > 1
-            ORDER BY kali DESC, pk.id ASC
+            ORDER BY kali DESC, pk.id_penerima_kampanye ASC
         ", [$id]);
     }
 }

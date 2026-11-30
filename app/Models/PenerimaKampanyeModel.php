@@ -7,11 +7,11 @@ use CodeIgniter\Model;
 class PenerimaKampanyeModel extends Model
 {
     protected $table            = 'penerima_kampanye';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_penerima_kampanye';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $allowedFields    = [
-        'kampanye_email_id', 'kontak_email_id', 'jadwal_kampanye_id', 'alamat_email_penerima',
+        'kampanye_email_id', 'id_perusahaan', 'jadwal_kampanye_id', 'alamat_email_penerima',
         'nama_penerima', 'status_pengiriman', 'jumlah_percobaan',
         'id_pesan_penyedia', 'terkirim_pada', 'pesan_kesalahan',
     ];
@@ -37,7 +37,7 @@ class PenerimaKampanyeModel extends Model
     public function getByKampanye(int $kampanyeId)
     {
         return $this->where('kampanye_email_id', $kampanyeId)
-            ->orderBy('id', 'ASC')->findAll();
+            ->orderBy('id_penerima_kampanye', 'ASC')->findAll();
     }
 
     public function getPendingBatch(int $kampanyeId, int $limit = 5, ?int $jadwalId = null)
@@ -47,7 +47,7 @@ class PenerimaKampanyeModel extends Model
         if ($k = $this->kondisiPutaran($jadwalId)) {
             $q->where($k, null, false);
         }
-        return $q->orderBy('id', 'ASC')->findAll($limit);
+        return $q->orderBy('id_penerima_kampanye', 'ASC')->findAll($limit);
     }
 
     // Sisa = masih antre + sedang dikirim proses lain. $jadwalId null = seluruh kampanye.
@@ -66,7 +66,7 @@ class PenerimaKampanyeModel extends Model
     public function klaim(int $id): bool
     {
         $this->db->table($this->table)
-            ->where('id', $id)
+            ->where('id_penerima_kampanye', $id)
             ->where($this->kondisiAntrian(), null, false)
             ->update([
                 'status_pengiriman' => 'mengirim',

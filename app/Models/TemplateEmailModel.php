@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class TemplateEmailModel extends Model
 {
     protected $table            = 'template_email';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_template_email';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = true; 
@@ -35,7 +35,7 @@ class TemplateEmailModel extends Model
     public function getAllWithKategori()
     {
         return $this->select('template_email.*, kategori_template_email.nama_kategori')
-                    ->join('kategori_template_email', 'kategori_template_email.id = template_email.kategori_template_id', 'left')
+                    ->join('kategori_template_email', 'kategori_template_email.id_kategori_template_email = template_email.kategori_template_id', 'left')
                     ->findAll();
     }
 }

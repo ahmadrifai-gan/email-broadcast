@@ -94,7 +94,7 @@
 <?php else: ?>
 
 <?php
-$id     = (int) $kampanye['id'];
+$id     = (int) $kampanye['id_kampanye_email'];
 $rp     = static fn($n) => number_format((int) $n, 0, ',', '.');
 $fmtTgl = static fn($d) => $d ? date('d/m/Y H:i:s', strtotime($d)) : '-';
 $rateTx = static fn($r) => $r === null ? '-' : str_replace('.', ',', (string) $r) . '%';
@@ -139,7 +139,7 @@ $statusLabelMap = [
                         style="min-width:340px;text-align:left;">
                     <i class="fa fa-list-ul text-primary"></i>
                     <span id="labelKampanyeAktif">
-                        #<?= (int) $kampanye['id'] ?> — <?= esc($kampanye['nama_kampanye']) ?>
+                        #<?= (int) $kampanye['id_kampanye_email'] ?> — <?= esc($kampanye['nama_kampanye']) ?>
                         <small class="text-muted">(<?= (int) $kampanye['jumlah_penerima'] ?> penerima)</small>
                     </span>
                     <span class="caret pull-right" style="margin-top:8px;"></span>
@@ -347,7 +347,7 @@ $statusLabelMap = [
                                             data-pesan="<?= esc((string) ($p['pesan_kesalahan'] ?? ''), 'attr') ?>">
                                         <i class="fa fa-file-text-o"></i> Detail
                                     </button>
-                                    <form action="<?= base_url('kirim-email/kirim-ulang/' . (int) $p['id']) ?>" method="post" style="display:inline;"
+                                    <form action="<?= base_url('kirim-email/kirim-ulang/' . (int) $p['id_penerima_kampanye']) ?>" method="post" style="display:inline;"
                                           data-swal-konfirmasi data-ikon="question"
                                           data-judul="Kirim ulang email?"
                                           data-nama="<?= esc($p['alamat_email_penerima'], 'attr') ?>"
@@ -536,7 +536,7 @@ $statusLabelMap = [
                     <i class="fa fa-check-circle"></i>
                     <div>
                         <strong>Sedang dilihat:</strong>
-                        #<?= (int) $kampanye['id'] ?> — <?= esc($kampanye['nama_kampanye']) ?>
+                        #<?= (int) $kampanye['id_kampanye_email'] ?> — <?= esc($kampanye['nama_kampanye']) ?>
                         <span class="mk-badge <?= $badgeClassMap[$kampanye['status']] ?? 'default' ?>" style="margin-left:6px;">
                             <span class="dot"></span> <?= esc($statusLabelMap[$kampanye['status']] ?? ucfirst($kampanye['status'])) ?>
                         </span>
@@ -559,15 +559,15 @@ $statusLabelMap = [
                         <tbody>
                         <?php foreach ($daftar as $d): ?>
                             <?php
-                                $isAktif    = (!empty($kampanye) && (int) $d['id'] === (int) $kampanye['id']);
+                                $isAktif    = (!empty($kampanye) && (int) $d['id_kampanye_email'] === (int) $kampanye['id_kampanye_email']);
                                 $badgeCls   = $badgeClassMap[$d['status']] ?? 'default';
                                 $badgeLabel = $statusLabelMap[$d['status']] ?? ucfirst($d['status']);
                             ?>
                             <tr class="<?= $isAktif ? 'aktif' : '' ?>"
-                                data-id="<?= (int) $d['id'] ?>"
+                                data-id="<?= (int) $d['id_kampanye_email'] ?>"
                                 data-nama="<?= esc($d['nama_kampanye'], 'attr') ?>"
                                 data-penerima="<?= (int) $d['jumlah_penerima'] ?>">
-                                <td class="text-muted" data-order="<?= (int) $d['id'] ?>">#<?= (int) $d['id'] ?></td>
+                                <td class="text-muted" data-order="<?= (int) $d['id_kampanye_email'] ?>">#<?= (int) $d['id_kampanye_email'] ?></td>
                                 <td>
                                     <strong><?= esc($d['nama_kampanye']) ?></strong>
                                     <?php if ($isAktif): ?>

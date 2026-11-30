@@ -99,7 +99,7 @@ class EmailWorker extends BaseCommand
     private function pickJob(JobModel $jobs): ?array
     {
         foreach ($jobs->where('status', 'running')->where('stop_requested', 1)->findAll() as $r) {
-            $jobs->update($r['id'], [
+            $jobs->update($r['id_extract_job'], [
                 'status'      => 'stopped',
                 'message'     => 'Dihentikan oleh pengguna',
                 'api_key'     => null,
@@ -110,7 +110,7 @@ class EmailWorker extends BaseCommand
 
         return $jobs->whereIn('status', ['queued', 'running'])
             ->where('stop_requested', 0)
-            ->orderBy('id', 'ASC')
+            ->orderBy('id_extract_job', 'ASC')
             ->first();
     }
 
@@ -121,7 +121,7 @@ class EmailWorker extends BaseCommand
     private function processJob(array $job): void
     {
         $jobs  = $this->jobs;
-        $jobId = (int) $job['id'];
+        $jobId = (int) $job['id_extract_job'];
         $this->jobId = $jobId;
 
         if ($job['status'] === 'queued') {
@@ -556,7 +556,7 @@ class EmailWorker extends BaseCommand
             'current_url' => mb_substr($website, 0, 255),
             'message'     => mb_substr("Memproses {$nomor}/{$total}: {$nama}", 0, 255),
         ]);
-        $jobs->builder()->where('id', $jobId)->set('hour_count', 'hour_count + 1', false)->update();
+        $jobs->builder()->where('id_extract_job', $jobId)->set('hour_count', 'hour_count + 1', false)->update();
 
         // 1) Unduh website SEKALI (tanpa AI)
         $this->beat();
@@ -685,7 +685,7 @@ class EmailWorker extends BaseCommand
     {
         $db       = $kontak->db;
         $now      = date('Y-m-d H:i:s');
-        $existing = $db->table('kontak_ekstraksi')->where('kontak_id', $kontakId)->get()->getRowArray();
+        $existing = $db->table('kontak_ekstraksi')->where('id_perusahaan', $kontakId)->get()->getRowArray();
 
         $data = [
             'status'       => $status,
@@ -696,9 +696,9 @@ class EmailWorker extends BaseCommand
         ];
 
         if ($existing) {
-            $db->table('kontak_ekstraksi')->where('id', $existing['id'])->update($data);
+            $db->table('kontak_ekstraksi')->where('id_kontak_ekstraksi', $existing['id_kontak_ekstraksi'])->update($data);
         } else {
-            $data['kontak_id']  = $kontakId;
+            $data['id_perusahaan'] = $kontakId;
             $data['created_at'] = $now;
             $db->table('kontak_ekstraksi')->insert($data);
         }
@@ -709,7 +709,7 @@ class EmailWorker extends BaseCommand
     {
         try {
             $this->jobs->db->table('extract_job_items')
-                ->where('job_id', $this->jobId)->where('kontak_id', $kontakId)
+                ->where('job_id', $this->jobId)->where('id_perusahaan', $kontakId)
                 ->update(['status' => $status, 'note' => mb_substr($note, 0, 255)]);
         } catch (\Throwable $e) {
         }
@@ -736,7 +736,7 @@ class EmailWorker extends BaseCommand
         }
 
         $db->table('extract_job_items')
-            ->where('job_id', $this->jobId)->where('kontak_id', $kontakId)
+            ->where('job_id', $this->jobId)->where('id_perusahaan', $kontakId)
             ->update([
                 'status'       => $status,
                 'found_count'  => $found,

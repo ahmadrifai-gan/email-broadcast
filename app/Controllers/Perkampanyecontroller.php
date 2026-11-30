@@ -60,7 +60,7 @@ class PerKampanyeController extends BaseController
 
         $id = (int) $this->request->getGet('id');
         if ($id === 0 && $daftar) {
-            $id = (int) $daftar[0]['id'];
+            $id = (int) $daftar[0]['id_kampanye_email'];
         }
 
         // Belum ada kampanye sama sekali

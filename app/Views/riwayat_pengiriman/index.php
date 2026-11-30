@@ -20,7 +20,7 @@
             <select name="kampanye" class="form-control input-sm">
                 <option value="">Semua kampanye</option>
                 <?php foreach ($kampanye as $k): ?>
-                    <option value="<?= (int) $k['id'] ?>" <?= $filterId === (int) $k['id'] ? 'selected' : '' ?>>
+                    <option value="<?= (int) $k['id_kampanye_email'] ?>" <?= $filterId === (int) $k['id_kampanye_email'] ? 'selected' : '' ?>>
                         <?= esc($k['nama_kampanye']) ?>
                     </option>
                 <?php endforeach; ?>

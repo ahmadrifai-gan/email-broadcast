@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class RiwayatPengirimanEmailModel extends Model
 {
     protected $table            = 'riwayat_pengiriman_email';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_riwayat_pengiriman_email';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $allowedFields    = [

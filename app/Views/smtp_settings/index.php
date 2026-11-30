@@ -60,7 +60,7 @@
                         </td>
                         <td style="white-space:nowrap;">
                             <?php if ((int) $row['is_active'] !== 1): ?>
-                                <a href="<?= base_url('smtp/' . $row['id'] . '/activate') ?>"
+                                <a href="<?= base_url('smtp/' . $row['id_smtp_setting'] . '/activate') ?>"
                                    class="btn btn-success btn-xs"
                                    data-swal-konfirmasi data-ikon="question"
                                    data-judul="Aktifkan konfigurasi SMTP?"
@@ -70,17 +70,17 @@
                                     <i class="fa fa-power-off"></i> Aktifkan
                                 </a>
                             <?php endif; ?>
-                            <a href="<?= base_url('smtp/' . $row['id'] . '/edit') ?>" class="btn btn-warning btn-xs">
+                            <a href="<?= base_url('smtp/' . $row['id_smtp_setting'] . '/edit') ?>" class="btn btn-warning btn-xs">
                                 <i class="fa fa-pencil"></i> Edit
                             </a>
                             <button type="button" class="btn btn-info btn-xs btn-test"
-                                    data-id="<?= $row['id'] ?>"
+                                    data-id="<?= $row['id_smtp_setting'] ?>"
                                     data-nama="<?= esc($row['nama']) ?>"
                                     data-email="<?= esc($row['from_email']) ?>">
                                 <i class="fa fa-paper-plane"></i> Test
                             </button>
                             <?php if ((int) $row['is_active'] !== 1): ?>
-                                <a href="<?= base_url('smtp/' . $row['id'] . '/delete') ?>"
+                                <a href="<?= base_url('smtp/' . $row['id_smtp_setting'] . '/delete') ?>"
                                    class="btn btn-danger btn-xs" title="Hapus"
                                    data-swal-konfirmasi data-ikon="warning" data-bahaya="1"
                                    data-judul="Hapus konfigurasi SMTP?"

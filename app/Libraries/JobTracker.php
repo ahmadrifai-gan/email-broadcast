@@ -45,7 +45,7 @@ class JobTracker
             $cnt = 0;
             for ($k = 0; $k < $size && $pos < $count; $k++) {
                 $items[] = [
-                    'job_id' => $jobId, 'kontak_id' => (int) $ids[$pos], 'batch_no' => $no,
+                    'job_id' => $jobId, 'id_perusahaan' => (int) $ids[$pos], 'batch_no' => $no,
                     'pos' => $pos, 'status' => 'pending',
                 ];
                 $pos++;

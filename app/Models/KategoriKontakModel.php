@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class KategoriKontakModel extends Model
 {
     protected $table         = 'kategori';
-    protected $primaryKey    = 'id';
+    protected $primaryKey    = 'id_kategori';
     protected $returnType    = 'array';
     protected $allowedFields = ['nama'];
 

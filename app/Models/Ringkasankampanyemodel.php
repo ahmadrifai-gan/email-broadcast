@@ -42,7 +42,7 @@ class RingkasanKampanyeModel
         $where = $w ? 'WHERE ' . implode(' AND ', $w) : '';
 
         $sql = "
-            SELECT k.id, k.nama_kampanye, k.subjek_email, k.status, k.tipe_pengiriman,
+            SELECT k.id_kampanye_email, k.nama_kampanye, k.subjek_email, k.status, k.tipe_pengiriman,
                    k.total_putaran, k.jumlah_putaran,
                    k.jadwal_pengiriman, k.mulai_dikirim_pada, k.selesai_dikirim_pada, k.dibuat_pada,
                    $tgl AS tanggal_acuan,
@@ -54,8 +54,8 @@ class RingkasanKampanyeModel
                    COALESCE(p.menunggu, 0)                 AS menunggu,
                    TIMESTAMPDIFF(SECOND, k.mulai_dikirim_pada, k.selesai_dikirim_pada) AS durasi_detik
             FROM kampanye_email k
-            LEFT JOIN template_email t ON t.id = k.template_email_id
-            LEFT JOIN smtp_settings  s ON s.id = k.smtp_setting_id
+            LEFT JOIN template_email t ON t.id_template_email = k.template_email_id
+            LEFT JOIN smtp_settings  s ON s.id_smtp_setting = k.smtp_setting_id
             LEFT JOIN (
                 SELECT kampanye_email_id,
                        COUNT(*) AS total,
@@ -64,9 +64,9 @@ class RingkasanKampanyeModel
                        SUM(status_pengiriman NOT IN ('terkirim','gagal')) AS menunggu
                 FROM penerima_kampanye
                 GROUP BY kampanye_email_id
-            ) p ON p.kampanye_email_id = k.id
+            ) p ON p.kampanye_email_id = k.id_kampanye_email
             $where
-            ORDER BY $tgl DESC, k.id DESC
+            ORDER BY $tgl DESC, k.id_kampanye_email DESC
         ";
 
         return $this->rows($sql, $b);
@@ -86,7 +86,7 @@ class RingkasanKampanyeModel
                    SUM(r.jenis_aktivitas = 'terkirim') AS terkirim,
                    SUM(r.jenis_aktivitas = 'gagal')    AS gagal
             FROM riwayat_pengiriman_email r
-            JOIN penerima_kampanye pk ON pk.id = r.penerima_kampanye_id
+            JOIN penerima_kampanye pk ON pk.id_penerima_kampanye = r.penerima_kampanye_id
             WHERE pk.kampanye_email_id IN ($in)
             GROUP BY DATE(r.terjadi_pada)
             ORDER BY tanggal ASC
