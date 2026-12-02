@@ -282,8 +282,9 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
                     <th style="width:55px">No</th>
                     <th>Perusahaan</th>
                     <th>Kontak</th>
+                    <th class="text-center" style="width:150px">Status Email</th>
                     <th>Tautan</th>
-                    <th>Status</th>
+                    <th>Status Analisis</th>
                     <th class="text-center">Tidak Terkirim</th>
                     <th style="min-width:200px">Produk Yang Dijual (Auto)</th>
                     <th class="text-center" style="width:150px">Aksi</th>
@@ -292,7 +293,7 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
             <tbody>
                 <?php if (empty($kontak)): ?>
                     <tr>
-                        <td colspan="9">
+                        <td colspan="10">
                             <div class="kp-empty">
                                 <i class="fa fa-info-circle"></i>
                                 Belum ada kontak yang ditemukan. Tambahkan kontak baru atau import dari Excel.
@@ -315,6 +316,10 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
                         $gagal     = (int) ($k['jumlah_tidak_terkirim'] ?? 0);
                         $prodCount = count($k['produk_list'] ?? []);
                         $canImport = in_array($status, ['sukses', 'manual'], true) && $prodCount > 0;
+
+                        // Variabel untuk status email
+                        $statusEmail = $k['status_email'] ?? null;
+                        $detailEmail = $k['detail_email'] ?? '';
                         ?>
                         <tr>
                             <td><input type="checkbox" class="row-select" value="<?= $k['id_perusahaan'] ?>" onclick="updateSelectedCount()"></td>
@@ -333,6 +338,24 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
                                 <div class="kp-line kp-small"><i class="fa fa-phone"></i><?= esc($k['no_hp'] ?: '-') ?></div>
                                 <div class="kp-line kp-small"><i class="fa fa-map-marker"></i><?= esc($lokasi ?: '-') ?></div>
                             </td>
+
+                            <!-- KOLOM STATUS EMAIL -->
+                            <td class="text-center js-status-email" data-id="<?= $k['id'] ?>">
+                                <?php if ($statusEmail === 'terdaftar'): ?>
+                                    <span class="kp-badge kp-badge-success" title="<?= esc($detailEmail) ?>">
+                                        <i class="fa fa-check"></i> Terdaftar
+                                    </span>
+                                <?php elseif ($statusEmail === 'tidak_terdaftar'): ?>
+                                    <span class="kp-badge kp-badge-danger" title="<?= esc($detailEmail) ?>">
+                                        <i class="fa fa-times"></i> Tidak Terdaftar
+                                    </span>
+                                <?php else: ?>
+                                    <span class="kp-badge kp-badge-warning">
+                                        <i class="fa fa-clock-o"></i> Belum Dicek
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+
                             <td>
                                 <div class="kp-links">
                                     <?php if ($adaWeb): ?>
@@ -696,7 +719,7 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
 
 <?= $this->section('scripts') ?>
 <script>
-    $(function () {
+    $(function() {
         var $modal = $('#modalKontak');
         var fields = [
             'kategori_id', 'nama', 'nama_perusahaan', 'email', 'no_hp', 'website',
@@ -705,7 +728,7 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
         ];
 
         // Isi modal sesuai tombol yang diklik (tambah / ubah)
-        $modal.on('show.bs.modal', function (e) {
+        $modal.on('show.bs.modal', function(e) {
             var btn = e.relatedTarget;
             if (!btn) return; // dibuka otomatis setelah error validasi
 
@@ -715,7 +738,7 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
             $('#formKontak').attr('action', $btn.data('aksi'));
             $('#modalKontakJudul').text($btn.data('judul'));
 
-            fields.forEach(function (f) {
+            fields.forEach(function(f) {
                 var nilai = data[f];
                 if (nilai === null || nilai === undefined) {
                     nilai = (f === 'jumlah_tidak_terkirim') ? 0 : '';
@@ -789,7 +812,7 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
     // ---------- Detail ----------
     function parseProduk(text) {
         var out = '<ol style="margin:0;padding-left:18px">';
-        text.split('\n').forEach(function (line) {
+        text.split('\n').forEach(function(line) {
             line = line.replace(/^\d+[\.\)]\s*/, '').trim();
             if (!line) return;
             var parts = line.split(/\s+[–—\-]\s+/);
@@ -910,7 +933,7 @@ $adaFilter    = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !
     }
 
     // ---------- Import satu perusahaan ----------
-    $(document).on('click', '.btn-import-supplier', function (e) {
+    $(document).on('click', '.btn-import-supplier', function(e) {
         e.preventDefault();
         var d = this.dataset;
         var n = parseInt(d.products || '0', 10);
