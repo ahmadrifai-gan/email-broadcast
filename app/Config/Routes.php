@@ -28,6 +28,8 @@ $routes->group('kontak', static function ($routes) {
     $routes->get('import-preview',        'KontakController::importPreview');
     $routes->post('import-single/(:num)', 'KontakController::importSingle/$1');
     $routes->post('import-all',           'KontakController::importAll');
+    $routes->post('cek-email/(:num)', 'KontakController::cekEmail/$1');
+    $routes->get('cek-semua-email', 'KontakController::cekSemuaEmail');
 });
 
 $routes->group('template-email', ['namespace' => 'App\Controllers'], function ($routes) {
@@ -166,11 +168,13 @@ $routes->group('scrapper', function ($routes) {
     $routes->get('delete/(:num)', 'Travel::delete/$1');
     $routes->get('export-excel/(:segment)', 'Travel::exportExcel/$1');
 
+
     // Fitur cek status
     $routes->post('check-website/(:num)', 'Travel::checkWebsite/$1');
     $routes->post('check-website-bulk', 'Travel::checkWebsiteBulk');
     $routes->post('check-wa/(:num)', 'Travel::checkWaNumber/$1');
     $routes->post('check-wa-bulk', 'Travel::checkWaNumberBulk');
+
 
     // Fitur import ke kontak
     $routes->get('import-ke-kontak', 'Travel::importKeKontak');
@@ -184,6 +188,7 @@ $routes->group('import-excel',  function ($routes) {
 });
 
 $routes->group('pengaturan', function ($routes) {
+$routes->group('pengaturan', function ($routes) {
 
     $routes->get('/', 'PengaturanAI::index');
 
@@ -196,6 +201,7 @@ $routes->group('analisis-ai', function ($routes) {
     $routes->get('/', 'AnalisisAI::index');                 // halaman utama
     $routes->get('queue', 'AnalisisAI::getQueue');          // ambil antrean
     $routes->post('process-one', 'AnalisisAI::processOne'); // proses 1 perusahaan
+    $routes->post('kontak/(:num)', 'AnalisisAI::analisisKontak/$1');
     $routes->post('kontak/(:num)', 'AnalisisAI::analisisKontak/$1');
 });
 // Produk Perusahaan

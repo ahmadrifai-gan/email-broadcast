@@ -370,7 +370,7 @@ class KontakController extends BaseController
         }
 
         $products = $produkModel->getByPerusahaan($id);
-        $history  = $riwayatModel->where('id_perusahaan', $id)->orderBy('id_riwayat_analisis', 'DESC')->findAll(5);
+        $history  = $riwayatModel->where('perusahaan_id', $id)->orderBy('id', 'DESC')->findAll(5);
         $sources  = $sumberModel->getByPerusahaan($id);
 
         return $this->response->setJSON([
@@ -801,7 +801,6 @@ class KontakController extends BaseController
                 'products_skipped' => $productsSkipped,
                 'error'            => null,
             ];
-
         } catch (\Throwable $e) {
             $db->transRollback();
             return [
@@ -874,5 +873,89 @@ class KontakController extends BaseController
             'produk_yang_dijual_auto' => $teks('produk_perusahaan'),
             'unique_hash'             => hash('sha256', $email),
         ];
+    }
+
+    public function cekEmail($id)
+    {
+        $model = new \App\Models\PerusahaanModel();
+        $kontak = $model->find($id);
+
+        if (!$kontak) {
+            return $this->response->setStatusCode(404)->setJSON(['success' => false, 'message' => 'Data tidak ditemukan.']);
+        }
+
+        $email = trim((string) $kontak['email']);
+        if ($email === '') {
+            return $this->response->setJSON(['success' => false, 'message' => 'Kontak ini tidak memiliki email.']);
+        }
+
+        try {
+            $checker = new \App\Libraries\EmailChecker();
+            $hasil = $checker->check($email);
+
+            // Data yang akan disimpan
+            $dataUpdate = [
+                'status_email'      => $hasil['status'],
+                'detail_email'      => $hasil['detail'],
+                'email_dicek_pada'  => date('Y-m-d H:i:s')
+            ];
+
+            // Coba update
+            $updateStatus = $model->update($id, $dataUpdate);
+
+            // Jika update gagal (misal karena kolom belum ada di DB)
+            if ($updateStatus === false) {
+                $errors = $model->errors();
+                log_message('error', 'Gagal update status email ID ' . $id . ': ' . json_encode($errors));
+
+                return $this->response->setJSON([
+                    'success' => false,
+                    'message' => 'Gagal menyimpan ke database. Periksa log.',
+                    'debug'   => $errors
+                ]);
+            }
+
+            return $this->response->setJSON([
+                'success'           => true,
+                'status_email'      => $hasil['status'],
+                'detail_email'      => $hasil['detail'],
+                'email_dicek_pada'  => date('d M Y H:i'),
+                'csrf_hash'         => csrf_hash()
+            ]);
+        } catch (\Throwable $e) {
+            log_message('error', 'ERROR cekEmail: ' . $e->getMessage());
+            return $this->response->setJSON([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+        public function cekSemuaEmail()
+    {
+        $model = new \App\Models\PerusahaanModel();
+        $checker = new \App\Libraries\EmailChecker();
+        
+        $semuaKontak = $model->where('email IS NOT NULL')->where('email !=', '')->findAll();
+        $berhasil = 0;
+        $gagal = 0;
+
+        foreach ($semuaKontak as $kontak) {
+            $email = trim((string) $kontak['email']);
+            
+            if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $hasil = $checker->check($email);
+                $model->update($kontak['id'], [
+                    'status_email' => $hasil['status'],
+                    'detail_email' => $hasil['detail'],
+                    'email_dicek_pada' => date('Y-m-d H:i:s')
+                ]);
+                $berhasil++;
+            } else {
+                $gagal++;
+            }
+        }
+
+        return redirect()->to(site_url('kontak'))->with('sukses', "Pengecekan selesai. {$berhasil} email berhasil dicek.");
     }
 }
