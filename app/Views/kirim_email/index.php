@@ -146,10 +146,10 @@
                         <td class="text-center text-danger"><strong><?= (int) $k['jumlah_gagal'] ?></strong></td>
                         <td><?= esc($k['jadwal_pengiriman'] ?? '-') ?></td>
                         <td class="text-center" style="white-space:nowrap;">
-                            <a href="<?= base_url('kirim-email/detail/' . $k['id']) ?>" class="btn btn-info btn-xs" title="Detail">
+                            <a href="<?= base_url('kirim-email/detail/' . $k['id_kampanye_email']) ?>" class="btn btn-info btn-xs" title="Detail">
                                 <i class="fa fa-eye"></i>
                             </a>
-                            <form action="<?= base_url('kirim-email/hapus/' . $k['id']) ?>" method="post" style="display:inline;"
+                            <form action="<?= base_url('kirim-email/hapus/' . $k['id_kampanye_email']) ?>" method="post" style="display:inline;"
                                   data-swal-konfirmasi data-ikon="warning" data-bahaya="1"
                                   data-judul="Hapus kampanye?"
                                   data-nama="<?= esc($k['nama_kampanye'], 'attr') ?>"

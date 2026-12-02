@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class KategoriTemplateEmailModel extends Model
 {
     protected $table            = 'kategori_template_email';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_kategori_template_email';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;

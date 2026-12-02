@@ -55,7 +55,7 @@ $tabAktif = $filter['tab'];
                 <select name="kategori" id="kategori" class="form-control input-sm">
                     <option value="">Semua kategori</option>
                     <?php foreach ($kategoriList as $kt): ?>
-                        <option value="<?= (int) $kt['id'] ?>" <?= $filter['kategori'] === (string) $kt['id'] ? 'selected' : '' ?>><?= esc($kt['nama']) ?></option>
+                        <option value="<?= (int) $kt['id_kategori'] ?>" <?= $filter['kategori'] === (string) $kt['id_kategori'] ? 'selected' : '' ?>><?= esc($kt['nama']) ?></option>
                     <?php endforeach; ?>
                     <option value="none" <?= $filter['kategori'] === 'none' ? 'selected' : '' ?>>Tanpa kategori</option>
                 </select>
@@ -65,8 +65,8 @@ $tabAktif = $filter['tab'];
                 <select name="kampanye" id="kampanye" class="form-control input-sm" style="max-width:220px;">
                     <option value="">Semua kampanye</option>
                     <?php foreach ($kampanyeList as $kp): ?>
-                        <option value="<?= (int) $kp['id'] ?>" <?= (int) $filter['kampanye'] === (int) $kp['id'] ? 'selected' : '' ?>>
-                            #<?= (int) $kp['id'] ?> — <?= esc($kp['nama_kampanye']) ?>
+                        <option value="<?= (int) $kp['id_kampanye_email'] ?>" <?= (int) $filter['kampanye'] === (int) $kp['id_kampanye_email'] ? 'selected' : '' ?>>
+                            #<?= (int) $kp['id_kampanye_email'] ?> — <?= esc($kp['nama_kampanye']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -298,7 +298,7 @@ $tabAktif = $filter['tab'];
                             <th>Waktu</th>
                             <th>Kampanye</th>
                             <th>Penerima</th>
-                            <th>Kategori</th> 
+                            <th>Kategori</th>
                             <th>Status</th>
                             <th class="text-center">Percobaan</th>
                             <th>Keterangan</th>

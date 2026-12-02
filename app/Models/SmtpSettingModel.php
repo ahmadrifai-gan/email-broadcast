@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class SmtpSettingModel extends Model
 {
     protected $table            = 'smtp_settings';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_smtp_setting';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useTimestamps    = true;

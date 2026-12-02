@@ -93,7 +93,7 @@ class KirimEmailController extends BaseController
         $templates  = $this->templateModel->where('status !=', 'arsip')
             ->orderBy('nama_template', 'ASC')->findAll();
         $templateJs = array_map(static fn($t) => [
-            'id'          => (int) $t['id'],
+            'id_template_email' => (int) $t['id_template_email'],
             'kategori_id' => (int) $t['kategori_template_id'],
             'nama'        => $t['nama_template'],
             'subjek'      => $t['subjek_email'],
@@ -128,15 +128,15 @@ class KirimEmailController extends BaseController
             $hitungPerKategori[$kid] = ($hitungPerKategori[$kid] ?? 0) + 1;
         }
         foreach ($semuaKategori as $kat) {
-            $kid = (int) $kat['id'];
+            $kid = (int) $kat['id_kategori'];
             $kategoriKontak[] = [
-                'id'     => $kid,
+                'id_kategori' => $kid,
                 'nama'   => $kat['nama'],
                 'jumlah' => $hitungPerKategori[$kid] ?? 0,
             ];
         }
         // kontak yang kategori_id-nya kosong / kategorinya sudah dihapus
-        $idKategoriAda = array_column($kategoriKontak, 'id');
+        $idKategoriAda = array_column($kategoriKontak, 'id_kategori');
         foreach ($hitungPerKategori as $kid => $jml) {
             if ($kid === 0 || !in_array($kid, $idKategoriAda, true)) {
                 $jumlahTanpaKategori += $jml;
@@ -198,7 +198,7 @@ class KirimEmailController extends BaseController
         $smtpId = $smtpId > 0 ? $smtpId : null;
 
         $kontakList = $this->kontakModel
-            ->whereIn('id', $penerimaIds)
+            ->whereIn('id_perusahaan', $penerimaIds)
             ->where('email IS NOT NULL', null, false)
             ->where('email !=', '')
              ->where('jumlah_tidak_terkirim <', 3) 
@@ -208,7 +208,7 @@ class KirimEmailController extends BaseController
         }
         $kontakById = [];
         foreach ($kontakList as $k) {
-            $kontakById[(int) $k['id']] = $k;
+            $kontakById[(int) $k['id_perusahaan']] = $k;
         }
 
         $j = $this->bangunJadwal(array_keys($kontakById));
@@ -230,7 +230,7 @@ class KirimEmailController extends BaseController
                 }
             }
         }
-        $kontakList = array_values(array_filter($kontakList, static fn($k) => isset($assign[(int) $k['id']])));
+        $kontakList = array_values(array_filter($kontakList, static fn($k) => isset($assign[(int) $k['id_perusahaan']])));
 
         $kecMin  = null;
         $kecMaks = null;
@@ -298,15 +298,15 @@ class KirimEmailController extends BaseController
 
             $idPutaran = [];
             foreach ($this->jadwalModel->getByKampanye((int) $kampanyeId) as $jd) {
-                $idPutaran[(int) $jd['putaran_ke']] = (int) $jd['id'];
+                $idPutaran[(int) $jd['putaran_ke']] = (int) $jd['id_jadwal_kampanye'];
             }
 
             $rows = [];
             foreach ($kontakList as $k) {
                 $rows[] = [
                     'kampanye_email_id'     => $kampanyeId,
-                    'kontak_email_id'       => $k['id'],
-                    'jadwal_kampanye_id'    => $idPutaran[$assign[(int) $k['id']]] ?? null,
+                    'id_perusahaan'          => $k['id_perusahaan'],
+                    'jadwal_kampanye_id'    => $idPutaran[$assign[(int) $k['id_perusahaan']]] ?? null,
                     'alamat_email_penerima' => $k['email'],
                     // ✅ FIX #1: simpan NAMA ORANG, bukan nama perusahaan.
                     //    Fallback ke nama_perusahaan / email hanya jika nama kosong.
@@ -594,7 +594,7 @@ class KirimEmailController extends BaseController
             'jumlah_percobaan'  => 0,
             'pesan_kesalahan'   => null,
         ]);
-        $this->kampanyeModel->update($k['id'], [
+        $this->kampanyeModel->update($k['id_kampanye_email'], [
             'status'               => 'sedang_dikirim',
             'selesai_dikirim_pada' => null,
         ]);
@@ -609,7 +609,7 @@ class KirimEmailController extends BaseController
     public function jeda($id)
     {
         $db = \Config\Database::connect();
-        $db->table('kampanye_email')->where('id', $id)
+        $db->table('kampanye_email')->where('id_kampanye_email', $id)
             ->whereIn('status', ['terjadwal', 'sedang_dikirim'])
             ->update(['status' => 'dijeda', 'diperbarui_pada' => date('Y-m-d H:i:s')]);
 
@@ -662,7 +662,7 @@ class KirimEmailController extends BaseController
         $db  = \Config\Database::connect();
         $now = date('Y-m-d H:i:s');
 
-        $db->table('kampanye_email')->where('id', $id)
+        $db->table('kampanye_email')->where('id_kampanye_email', $id)
             ->whereIn('status', ['terjadwal', 'sedang_dikirim', 'dijeda'])
             ->update(['status' => 'dibatalkan', 'selesai_dikirim_pada' => $now, 'diperbarui_pada' => $now]);
 
@@ -700,7 +700,7 @@ class KirimEmailController extends BaseController
         $now = date('Y-m-d H:i:s');
 
         $db->table('kampanye_email')
-            ->where('id', $id)
+            ->where('id_kampanye_email', $id)
             ->whereIn('status', ['draf', 'terjadwal'])
             ->update([
                 'status'               => 'sedang_dikirim',
@@ -715,7 +715,7 @@ class KirimEmailController extends BaseController
 
         $next = $this->jadwalModel->getBerikutnya($id);
         if ($next) {
-            $db->table('jadwal_kampanye')->where('id', $next['id'])->where('status', 'menunggu')
+            $db->table('jadwal_kampanye')->where('id_jadwal_kampanye', $next['id_jadwal_kampanye'])->where('status', 'menunggu')
                 ->update(['status' => 'berjalan', 'dimulai_pada' => $now, 'diperbarui_pada' => $now]);
         }
 
@@ -729,7 +729,7 @@ class KirimEmailController extends BaseController
         $macet = date('Y-m-d H:i:s', time() - $macetDetik);
 
         $kandidat = $db->table('kampanye_email')
-            ->select('id, status')
+            ->select('id_kampanye_email, status')
             ->groupStart()
                 ->where('status', 'terjadwal')
                 ->where('jadwal_pengiriman <=', $now)
@@ -738,23 +738,23 @@ class KirimEmailController extends BaseController
                 ->where('status', 'sedang_dikirim')
                 ->where('diperbarui_pada <', $macet)
             ->groupEnd()
-            ->orderBy('id', 'ASC')
+            ->orderBy('id_kampanye_email', 'ASC')
             ->get()->getResultArray();
 
         $ids = [];
         foreach ($kandidat as $k) {
             if ($k['status'] === 'terjadwal') {
-                if ($this->mulaiPutaran((int) $k['id'])) {
-                    $ids[] = (int) $k['id'];
+                if ($this->mulaiPutaran((int) $k['id_kampanye_email'])) {
+                    $ids[] = (int) $k['id_kampanye_email'];
                 }
             } else {
                 $db->table('kampanye_email')
-                    ->where('id', $k['id'])
+                    ->where('id_kampanye_email', $k['id_kampanye_email'])
                     ->where('status', 'sedang_dikirim')
                     ->where('diperbarui_pada <', $macet)
                     ->update(['diperbarui_pada' => $now]);
                 if ($db->affectedRows() > 0) {
-                    $ids[] = (int) $k['id'];
+                    $ids[] = (int) $k['id_kampanye_email'];
                 }
             }
         }
@@ -788,7 +788,7 @@ class KirimEmailController extends BaseController
         $this->kampanyeModel->update($id, ['jumlah_berhasil' => $r['berhasil'], 'jumlah_gagal' => $r['gagal']]);
 
         $berjalan = $this->jadwalModel->getBerjalan($id);
-        $sisaCek = $this->penerimaModel->getPendingCount($id, $berjalan ? (int) $berjalan['id'] : null);
+        $sisaCek = $this->penerimaModel->getPendingCount($id, $berjalan ? (int) $berjalan['id_jadwal_kampanye'] : null);
 
         if ($sisaCek === 0) {
             $this->akhiriPutaran($id);
@@ -811,13 +811,13 @@ class KirimEmailController extends BaseController
 
         $berjalan = $this->jadwalModel->getBerjalan($id);
         if ($berjalan) {
-            $jid = (int) $berjalan['id'];
+            $jid = (int) $berjalan['id_jadwal_kampanye'];
             $ok  = $this->penerimaModel->where('kampanye_email_id', $id)->where('jadwal_kampanye_id', $jid)
                 ->where('status_pengiriman', 'terkirim')->countAllResults();
             $gl  = $this->penerimaModel->where('kampanye_email_id', $id)->where('jadwal_kampanye_id', $jid)
                 ->where('status_pengiriman', 'gagal')->countAllResults();
 
-            $db->table('jadwal_kampanye')->where('id', $jid)->where('status', 'berjalan')
+            $db->table('jadwal_kampanye')->where('id_jadwal_kampanye', $jid)->where('status', 'berjalan')
                 ->update([
                     'status'          => 'selesai',
                     'selesai_pada'    => $now,
@@ -844,7 +844,7 @@ class KirimEmailController extends BaseController
             $data['status'] = 'selesai';
         }
 
-        $db->table('kampanye_email')->where('id', $id)->where('status', 'sedang_dikirim')->update($data);
+        $db->table('kampanye_email')->where('id_kampanye_email', $id)->where('status', 'sedang_dikirim')->update($data);
     }
 
     protected function sisaJatahHarian(): ?int
@@ -870,12 +870,12 @@ class KirimEmailController extends BaseController
         $maks = (int) ($kampanye['kecepatan_maks'] ?? 0);
         $rate = $min;
         if ($maks > $min) {
-            $rate = $min + (crc32($kampanye['id'] . '|' . date('YmdHi')) % ($maks - $min + 1));
+            $rate = $min + (crc32($kampanye['id_kampanye_email'] . '|' . date('YmdHi')) % ($maks - $min + 1));
         }
 
         $terpakai = \Config\Database::connect()->table('riwayat_pengiriman_email r')
-            ->join('penerima_kampanye p', 'p.id = r.penerima_kampanye_id')
-            ->where('p.kampanye_email_id', $kampanye['id'])
+            ->join('penerima_kampanye p', 'p.id_penerima_kampanye = r.penerima_kampanye_id')
+            ->where('p.kampanye_email_id', $kampanye['id_kampanye_email'])
             ->where('r.terjadi_pada >=', date('Y-m-d H:i:00'))
             ->countAllResults();
 
@@ -921,16 +921,16 @@ class KirimEmailController extends BaseController
         }
 
         $berjalan = $this->jadwalModel->getBerjalan($kampanyeId);
-        $batch    = $this->penerimaModel->getPendingBatch($kampanyeId, $limit, $berjalan ? (int) $berjalan['id'] : null);
+        $batch    = $this->penerimaModel->getPendingBatch($kampanyeId, $limit, $berjalan ? (int) $berjalan['id_jadwal_kampanye'] : null);
         if (empty($batch)) {
             return [];
         }
 
-        $kontakIds = array_filter(array_column($batch, 'kontak_email_id'));
+        $kontakIds = array_filter(array_column($batch, 'id_perusahaan'));
         $kontakMap = [];
         if (! empty($kontakIds)) {
-            foreach ($this->kontakModel->whereIn('id', $kontakIds)->findAll() as $k) {
-                $kontakMap[(int) $k['id']] = $k;
+            foreach ($this->kontakModel->whereIn('id_perusahaan', $kontakIds)->findAll() as $k) {
+                $kontakMap[(int) $k['id_perusahaan']] = $k;
             }
         }
 
@@ -940,7 +940,7 @@ class KirimEmailController extends BaseController
 
         $hasil = [];
         foreach ($batch as $p) {
-            if (! $this->penerimaModel->klaim((int) $p['id'])) {
+            if (! $this->penerimaModel->klaim((int) $p['id_penerima_kampanye'])) {
                 continue;
             }
 
@@ -950,11 +950,11 @@ class KirimEmailController extends BaseController
             //      - {nama_perusahaan} kosong karena key yang dipakai EmailSender = 'nama_perusahaan'
             //        padahal kontak sudah punya kolom itu
             //      - {no_hp}, {email}, {kota} tidak pernah terkirim
-            //    Sekarang semua field dipetakan dengan jelas dari kontak_email.
-            $kontak = $kontakMap[(int) ($p['kontak_email_id'] ?? 0)] ?? [];
+            //    Sekarang semua field dipetakan dengan jelas dari tb_perusahaan.
+            $kontak = $kontakMap[(int) ($p['id_perusahaan'] ?? 0)] ?? [];
 
             $penerimaData = array_merge($p, [
-                // Nama orang (kontak_email.nama). Fallback ke nama_penerima (legacy).
+                // Nama orang (tb_perusahaan.nama). Fallback ke nama_penerima (legacy).
                 'nama'            => $kontak['nama']            ?? ($p['nama_penerima'] ?? ''),
                 // Nama perusahaan dari kontak
                 'nama_perusahaan' => $kontak['nama_perusahaan'] ?? '',
@@ -962,7 +962,7 @@ class KirimEmailController extends BaseController
                 'no_hp'           => $kontak['no_hp']           ?? '',
                 // Email (fallback ke kolom alamat_email_penerima di penerima_kampanye)
                 'email'           => $kontak['email']           ?? ($p['alamat_email_penerima'] ?? ''),
-                // Domisili berasal dari kolom kontak_email.kota_kabupaten
+                // Domisili berasal dari kolom tb_perusahaan.kota_kabupaten
                 'domisili'        => $kontak['kota_kabupaten']  ?? ($kontak['domisili'] ?? ''),
             ]);
 
@@ -985,7 +985,7 @@ if ($alasan !== null) {
     }
 }
 
-            $this->penerimaModel->update($p['id'], [
+            $this->penerimaModel->update($p['id_penerima_kampanye'], [
                 'jumlah_percobaan'  => ((int) $p['jumlah_percobaan']) + 1,
                 'status_pengiriman' => $res['sukses'] ? 'terkirim' : 'gagal',
                 'id_pesan_penyedia' => $res['id_pesan'],
@@ -994,7 +994,7 @@ if ($alasan !== null) {
             ]);
 
             $this->riwayatModel->insert([
-                'penerima_kampanye_id' => $p['id'],
+                'penerima_kampanye_id' => $p['id_penerima_kampanye'],
                 'jenis_aktivitas'      => $res['sukses'] ? 'terkirim' : 'gagal',
                 'penyedia_email'       => 'smtp',
                 'id_pesan_penyedia'    => $res['id_pesan'],
@@ -1003,7 +1003,7 @@ if ($alasan !== null) {
             ]);
 
             $hasil[] = [
-                'id'     => $p['id'],
+                'id_penerima_kampanye' => $p['id_penerima_kampanye'],
                 'email'  => $p['alamat_email_penerima'],
                 'sukses' => $res['sukses'],
                 'pesan'  => mb_substr($res['pesan'], 0, 200),

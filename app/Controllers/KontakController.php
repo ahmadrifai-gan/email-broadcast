@@ -34,39 +34,39 @@ class KontakController extends BaseController
         $kategori      = ($kategori !== null && $kategori !== '') ? (int) $kategori : '';
 
         $kontakModel
-            ->select("kontak_email.*, {$tabelKategori}.nama AS kategori_nama, kontak_email.produk_yang_dijual_auto AS produk_perusahaan")
-            ->join($tabelKategori, "{$tabelKategori}.id = kontak_email.kategori_id", 'left');
+            ->select("tb_perusahaan.*, {$tabelKategori}.nama AS kategori_nama, tb_perusahaan.produk_yang_dijual_auto AS produk_perusahaan")
+            ->join($tabelKategori, "{$tabelKategori}.id_kategori = tb_perusahaan.kategori_id", 'left');
 
         if ($cari !== '') {
             $kontakModel->groupStart()
-                ->like('kontak_email.nama', $cari)
-                ->orLike('kontak_email.nama_perusahaan', $cari)
-                ->orLike('kontak_email.email', $cari)
-                ->orLike('kontak_email.no_hp', $cari)
-                ->orLike('kontak_email.kota_kabupaten', $cari)
-                ->orLike('kontak_email.provinsi', $cari)
-                ->orLike('kontak_email.main_categories', $cari)
-                ->orLike('kontak_email.sub_categories', $cari)
-                ->orLike('kontak_email.website', $cari)
+                ->like('tb_perusahaan.nama', $cari)
+                ->orLike('tb_perusahaan.nama_perusahaan', $cari)
+                ->orLike('tb_perusahaan.email', $cari)
+                ->orLike('tb_perusahaan.no_hp', $cari)
+                ->orLike('tb_perusahaan.kota_kabupaten', $cari)
+                ->orLike('tb_perusahaan.provinsi', $cari)
+                ->orLike('tb_perusahaan.main_categories', $cari)
+                ->orLike('tb_perusahaan.sub_categories', $cari)
+                ->orLike('tb_perusahaan.website', $cari)
                 ->groupEnd();
         }
 
         if ($kategori !== '') {
-            $kontakModel->where('kontak_email.kategori_id', $kategori);
+            $kontakModel->where('tb_perusahaan.kategori_id', $kategori);
         }
 
         if ($statusDipilih !== '') {
-            $kontakModel->where('kontak_email.status_analisis', $statusDipilih);
+            $kontakModel->where('tb_perusahaan.status_analisis', $statusDipilih);
         }
 
-        $kontak = $kontakModel->orderBy('kontak_email.id', 'DESC')->paginate(self::PER_HALAMAN);
+        $kontak = $kontakModel->orderBy('tb_perusahaan.id_perusahaan', 'DESC')->paginate(self::PER_HALAMAN);
         $pager  = $kontakModel->pager;
 
         // Produk terhubung untuk tiap baris (dipakai tombol import ke supplier)
         $produkModel = new ProdukPerusahaanModel();
         foreach ($kontak as &$k) {
             try {
-                $k['produk_list'] = $produkModel->getByPerusahaan((int) $k['id']);
+                $k['produk_list'] = $produkModel->getByPerusahaan((int) $k['id_perusahaan']);
             } catch (\Throwable $e) {
                 log_message('error', 'Gagal memuat produk perusahaan: ' . $e->getMessage());
                 $k['produk_list'] = [];
@@ -218,7 +218,7 @@ class KontakController extends BaseController
 
         $petaKategori = [];
         foreach ($kategoriModel->findAll() as $kat) {
-            $petaKategori[mb_strtolower(trim((string) $kat['nama']))] = (int) $kat['id'];
+            $petaKategori[mb_strtolower(trim((string) $kat['nama']))] = (int) $kat['id_kategori'];
         }
 
         $tambah = $ubah = $lewati = 0;
@@ -285,12 +285,12 @@ class KontakController extends BaseController
                     'unique_hash'     => hash('sha256', $email),
                 ];
 
-                $ada = $kontakModel->select('id')->where('email', $email)->first();
+                $ada = $kontakModel->select('id_perusahaan')->where('email', $email)->first();
 
                 if ($ada) {
                     if ($perbarui) {
                         $isi = array_filter($data, static fn($v) => $v !== '' && $v !== null);
-                        $kontakModel->update($ada['id'], $isi);
+                        $kontakModel->update($ada['id_perusahaan'], $isi);
                         $ubah++;
                     } else {
                         $lewati++;
@@ -357,38 +357,38 @@ class KontakController extends BaseController
     /**
      * Dapatkan detail perusahaan dalam bentuk JSON untuk Modal
      */
-    public function detail($id)
-    {
-        $company = (new PerusahaanModel())->find($id);
-        if (! $company) {
-            return $this->response->setStatusCode(404)->setJSON([
-                'success' => false,
-                'error'   => 'Perusahaan tidak ditemukan.',
-            ]);
-        }
+   public function detail($id)
+{
+    $company = (new PerusahaanModel())->find($id);
+    if (! $company) {
+        return $this->response->setStatusCode(404)->setJSON([
+            'success' => false,
+            'error'   => 'Perusahaan tidak ditemukan.',
+        ]);
+    }
 
-        $products = [];
-        $history  = [];
-        $sources  = [];
+    $products = [];
+    $history  = [];
+    $sources  = [];
 
-        // Data pendukung opsional: kegagalannya tidak boleh menggagalkan seluruh detail
-        try {
-            $products = (new ProdukPerusahaanModel())->getByPerusahaan($id);
-        } catch (\Throwable $e) {
-            log_message('warning', '[detail] Produk tidak dapat dimuat: ' . $e->getMessage());
-        }
+    // Data pendukung opsional: kegagalannya tidak boleh menggagalkan seluruh detail
+    try {
+        $products = (new ProdukPerusahaanModel())->getByPerusahaan($id);
+    } catch (\Throwable $e) {
+        log_message('warning', '[detail] Produk tidak dapat dimuat: ' . $e->getMessage());
+    }
 
-        try {
-            $history = (new RiwayatAnalisisModel())->where('perusahaan_id', $id)->orderBy('id', 'DESC')->findAll(5);
-        } catch (\Throwable $e) {
-            log_message('warning', '[detail] Riwayat tidak dapat dimuat: ' . $e->getMessage());
-        }
+    try {
+        $history = (new RiwayatAnalisisModel())->where('perusahaan_id', $id)->orderBy('id', 'DESC')->findAll(5);
+    } catch (\Throwable $e) {
+        log_message('warning', '[detail] Riwayat tidak dapat dimuat: ' . $e->getMessage());
+    }
 
-        try {
-            $sources = (new SumberAnalisisModel())->getByPerusahaan($id);
-        } catch (\Throwable $e) {
-            log_message('warning', '[detail] Sumber tidak dapat dimuat: ' . $e->getMessage());
-        }
+    try {
+        $sources = (new SumberAnalisisModel())->getByPerusahaan($id);
+    } catch (\Throwable $e) {
+        log_message('warning', '[detail] Sumber tidak dapat dimuat: ' . $e->getMessage());
+    }
 
         return $this->response->setJSON([
             'success'  => true,
@@ -422,7 +422,7 @@ class KontakController extends BaseController
         }
 
         $perusahaanModel = new PerusahaanModel();
-        $perusahaanModel->whereIn('id', $ids)->delete();
+        $perusahaanModel->whereIn('id_perusahaan', $ids)->delete();
 
         return $this->response->setJSON(['success' => true, 'message' => count($ids) . ' perusahaan berhasil dihapus.']);
     }
@@ -483,7 +483,7 @@ class KontakController extends BaseController
         $perusahaanModel = new PerusahaanModel();
         $supplierModel   = new SupplierModel();
 
-        $companies = $perusahaanModel->select('id, nama_perusahaan, status_analisis')->findAll();
+        $companies = $perusahaanModel->select('id_perusahaan, nama_perusahaan, status_analisis')->findAll();
         $totalPerusahaan = count($companies);
 
         // Ambil pemetaan jumlah produk per perusahaan
@@ -522,7 +522,7 @@ class KontakController extends BaseController
 
         foreach ($companies as $comp) {
             $status = $comp['status_analisis'];
-            $pCount = $productCountMap[(int) $comp['id']] ?? 0;
+            $pCount = $productCountMap[(int) $comp['id_perusahaan']] ?? 0;
 
             if (!in_array($status, ['sukses', 'manual'], true)) {
                 if ($status === 'belum_dianalisis') {
@@ -592,7 +592,7 @@ class KontakController extends BaseController
         ];
 
         foreach ($companies as $comp) {
-            $products = $produkModel->getByPerusahaan((int) $comp['id']);
+            $products = $produkModel->getByPerusahaan((int) $comp['id_perusahaan']);
             $res = $this->processImportCompany($comp, $products);
 
             if ($res['success']) {
@@ -681,7 +681,7 @@ class KontakController extends BaseController
 
         $namaKunci = SupplierModel::makeKey($namaPerusahaan);
         if (empty($namaKunci)) {
-            $namaKunci = 'supplier' . $company['id'];
+            $namaKunci = 'supplier' . $company['id_perusahaan'];
         }
 
         $db = \Config\Database::connect();
@@ -838,12 +838,12 @@ class KontakController extends BaseController
     private function aturan(?int $id = null): array
     {
         $emailUnik = $id !== null
-            ? "is_unique[kontak_email.email,id,{$id}]"
-            : 'is_unique[kontak_email.email]';
+            ? "is_unique[tb_perusahaan.email,id_perusahaan,{$id}]"
+            : 'is_unique[tb_perusahaan.email]';
         $tabelKategori = self::TABEL_KATEGORI;
 
         return [
-            'kategori_id'           => "permit_empty|is_natural_no_zero|is_not_unique[{$tabelKategori}.id]",
+            'kategori_id'           => "permit_empty|is_natural_no_zero|is_not_unique[{$tabelKategori}.id_kategori]",
             'nama'                  => 'permit_empty|max_length[150]',
             'nama_perusahaan'       => 'required|max_length[150]',
             'email'                 => "required|valid_email|max_length[254]|{$emailUnik}",
