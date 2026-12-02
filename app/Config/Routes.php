@@ -104,7 +104,7 @@ $routes->group('extractor', ['namespace' => 'App\Controllers'], static function 
     $routes->get('/',     'Extractor::index');   // halaman Data & Hasil Email (ada tombol "Cari Email")
     $routes->get('cari',  'Extractor::cari');    // halaman proses Cari Email
     $routes->get('detail/(:num)', 'Extractor::detail/$1');   // halaman DETAIL proses (progres, token per batch, hasil)
- 
+
     $routes->group('api', static function ($routes) {
         $routes->get('ringkasan', 'Extractor::ringkasan');
         $routes->get('kontak',    'Extractor::kontak');          // ?check=all|fresh|stale
@@ -165,13 +165,13 @@ $routes->group('scrapper', function ($routes) {
     $routes->post('update/(:num)', 'Travel::update/$1');
     $routes->get('delete/(:num)', 'Travel::delete/$1');
     $routes->get('export-excel/(:segment)', 'Travel::exportExcel/$1');
-    
+
     // Fitur cek status
     $routes->post('check-website/(:num)', 'Travel::checkWebsite/$1');
     $routes->post('check-website-bulk', 'Travel::checkWebsiteBulk');
     $routes->post('check-wa/(:num)', 'Travel::checkWaNumber/$1');
     $routes->post('check-wa-bulk', 'Travel::checkWaNumberBulk');
-    
+
     // Fitur import ke kontak
     $routes->get('import-ke-kontak', 'Travel::importKeKontak');
 });
@@ -183,22 +183,37 @@ $routes->group('import-excel',  function ($routes) {
     $routes->post('from-tei', 'ImportExcel::importFromTei');
 });
 
-$routes->group('pengaturan', function($routes) {
+$routes->group('pengaturan', function ($routes) {
 
     $routes->get('/', 'PengaturanAI::index');
 
     $routes->post('save', 'PengaturanAI::save');
 
     $routes->post('test-connection', 'PengaturanAI::testConnection');
-
 });
 
 $routes->group('analisis-ai', function ($routes) {
     $routes->get('/', 'AnalisisAI::index');                 // halaman utama
     $routes->get('queue', 'AnalisisAI::getQueue');          // ambil antrean
     $routes->post('process-one', 'AnalisisAI::processOne'); // proses 1 perusahaan
-       $routes->post('kontak/(:num)', 'AnalisisAI::analisisKontak/$1');
+    $routes->post('kontak/(:num)', 'AnalisisAI::analisisKontak/$1');
 });
+// Produk Perusahaan
+$routes->get('data-kontak/produk-perusahaan', 'ProdukPerusahaan::index');
+$routes->get('data-kontak/produk-perusahaan/create', 'ProdukPerusahaan::create');
+$routes->post('data-kontak/produk-perusahaan/store', 'ProdukPerusahaan::store');
+$routes->get('data-kontak/produk-perusahaan/edit/(:num)', 'ProdukPerusahaan::edit/$1');
+$routes->post('data-kontak/produk-perusahaan/update/(:num)', 'ProdukPerusahaan::update/$1');
+$routes->get('data-kontak/produk-perusahaan/delete/(:num)', 'ProdukPerusahaan::delete/$1');
+
+// History Ekspor
+// History Ekspor
+$routes->get('data-kontak/history-ekspor', 'HistoryEkspor::index');
+$routes->get('data-kontak/history-ekspor/create', 'HistoryEkspor::create');
+$routes->post('data-kontak/history-ekspor/store', 'HistoryEkspor::store');
+$routes->get('data-kontak/history-ekspor/edit/(:num)', 'HistoryEkspor::edit/$1');
+$routes->post('data-kontak/history-ekspor/update/(:num)', 'HistoryEkspor::update/$1');
+$routes->get('data-kontak/history-ekspor/delete/(:num)', 'HistoryEkspor::delete/$1');
 
 // $routes->group('perusahaan', static function ($routes) {
 //     $routes->get('/',                     'Perusahaan::index');

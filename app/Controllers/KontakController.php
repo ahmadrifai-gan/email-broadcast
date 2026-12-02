@@ -370,7 +370,7 @@ class KontakController extends BaseController
         }
 
         $products = $produkModel->getByPerusahaan($id);
-        $history  = $riwayatModel->where('perusahaan_id', $id)->orderBy('id', 'DESC')->findAll(5);
+        $history  = $riwayatModel->where('id_perusahaan', $id)->orderBy('id_riwayat_analisis', 'DESC')->findAll(5);
         $sources  = $sumberModel->getByPerusahaan($id);
 
         return $this->response->setJSON([
@@ -471,15 +471,15 @@ class KontakController extends BaseController
 
         // Ambil pemetaan jumlah produk per perusahaan
         $db = \Config\Database::connect();
-        $productCounts = $db->table('produk_perusahaan')
-            ->select('perusahaan_id, COUNT(*) as cnt')
-            ->groupBy('perusahaan_id')
+        $productCounts = $db->table('tb_produk_perusahaan')
+            ->select('id_perusahaan, COUNT(*) as cnt')
+            ->groupBy('id_perusahaan')
             ->get()
             ->getResultArray();
 
         $productCountMap = [];
         foreach ($productCounts as $pc) {
-            $productCountMap[(int) $pc['perusahaan_id']] = (int) $pc['cnt'];
+            $productCountMap[(int) $pc['id_perusahaan']] = (int) $pc['cnt'];
         }
 
         // Ambil semua nama_kunci yang sudah ada di tb_supplier
