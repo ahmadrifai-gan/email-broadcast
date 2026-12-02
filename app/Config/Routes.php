@@ -188,7 +188,6 @@ $routes->group('import-excel',  function ($routes) {
 });
 
 $routes->group('pengaturan', function ($routes) {
-$routes->group('pengaturan', function ($routes) {
 
     $routes->get('/', 'PengaturanAI::index');
 
@@ -220,13 +219,3 @@ $routes->post('data-kontak/history-ekspor/store', 'HistoryEkspor::store');
 $routes->get('data-kontak/history-ekspor/edit/(:num)', 'HistoryEkspor::edit/$1');
 $routes->post('data-kontak/history-ekspor/update/(:num)', 'HistoryEkspor::update/$1');
 $routes->get('data-kontak/history-ekspor/delete/(:num)', 'HistoryEkspor::delete/$1');
-
-// $routes->group('perusahaan', static function ($routes) {
-//     $routes->get('/',                     'Perusahaan::index');
-//     $routes->get('detail/(:num)',         'Perusahaan::detail/$1');
-//     $routes->post('delete/(:num)',        'Perusahaan::delete/$1');
-//     $routes->post('bulk-delete',          'Perusahaan::bulkDelete');
-//     $routes->post('import-single/(:num)', 'Perusahaan::importSingle/$1');
-//     $routes->get('import-preview',        'Perusahaan::importPreview');
-//     $routes->post('import-all',           'Perusahaan::importAll');
-// });

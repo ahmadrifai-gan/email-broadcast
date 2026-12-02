@@ -945,7 +945,7 @@ class KontakController extends BaseController
             
             if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $hasil = $checker->check($email);
-                $model->update($kontak['id'], [
+                $model->update($kontak['id_perusahaan'], [
                     'status_email' => $hasil['status'],
                     'detail_email' => $hasil['detail'],
                     'email_dicek_pada' => date('Y-m-d H:i:s')
