@@ -925,6 +925,9 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         <a href="<?= site_url('analisis-ai') ?>" class="btn kp-btn kp-btn-outline-primary">
             <i class="fa fa-cubes"></i> Analisis data
         </a>
+        <a href="<?= site_url('kontak/cek-semua-email') ?>" class="btn kp-btn kp-btn-outline-success" onclick="return confirm('Cek semua email sekarang? Proses ini mungkin memakan waktu.')">
+            <i class="fa fa-envelope-square"></i> Cek Semua Email
+        </a>
         <button type="button" class="btn kp-btn kp-btn-primary" data-toggle="modal" data-target="#modalPilihanTambah">
             <i class="fa fa-plus"></i> Tambah Kontak
         </button>
@@ -1023,8 +1026,9 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                     <th style="width:55px">No</th>
                     <th>Perusahaan</th>
                     <th>Kontak</th>
+                    <th class="text-center" style="width:150px">Status Email</th>
                     <th>Tautan</th>
-                    <th>Status</th>
+                    <th>Status Analisis</th>
                     <th class="text-center">Tidak Terkirim</th>
                     <th style="min-width:200px">Produk Yang Dijual (Auto)</th>
                     <th class="text-center" style="width:150px">Aksi</th>
@@ -1033,7 +1037,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
             <tbody>
                 <?php if (empty($kontak)): ?>
                     <tr>
-                        <td colspan="9">
+                        <td colspan="10">
                             <div class="kp-empty">
                                 <i class="fa fa-info-circle"></i>
                                 Belum ada kontak yang ditemukan. Tambahkan kontak baru atau import dari Excel.
@@ -1056,8 +1060,12 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                         $gagal = (int) ($k['jumlah_tidak_terkirim'] ?? 0);
                         $prodCount = count($k['produk_list'] ?? []);
                         $canImport = in_array($status, ['sukses', 'manual'], true) && $prodCount > 0;
+
+                        // Variabel untuk status email
+                        $statusEmail = $k['status_email'] ?? null;
+                        $detailEmail = $k['detail_email'] ?? '';
                         ?>
-                         <tr data-id="<?= $k['id'] ?>">
+                        <tr data-id="<?= $k['id'] ?>">
                             <td><input type="checkbox" class="row-select" value="<?= $k['id'] ?>"
                                     onclick="updateSelectedCount()"></td>
                             <td class="kp-no"><?= $no++ ?></td>
@@ -1077,6 +1085,24 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                                 <div class="kp-line kp-small"><i class="fa fa-phone"></i><?= esc($k['no_hp'] ?: '-') ?></div>
                                 <div class="kp-line kp-small"><i class="fa fa-map-marker"></i><?= esc($lokasi ?: '-') ?></div>
                             </td>
+
+                            <!-- KOLOM STATUS EMAIL -->
+                            <td class="text-center js-status-email" data-id="<?= $k['id'] ?>">
+                                <?php if ($statusEmail === 'terdaftar'): ?>
+                                    <span class="kp-badge kp-badge-success" title="<?= esc($detailEmail) ?>">
+                                        <i class="fa fa-check"></i> Terdaftar
+                                    </span>
+                                <?php elseif ($statusEmail === 'tidak_terdaftar'): ?>
+                                    <span class="kp-badge kp-badge-danger" title="<?= esc($detailEmail) ?>">
+                                        <i class="fa fa-times"></i> Tidak Terdaftar
+                                    </span>
+                                <?php else: ?>
+                                    <span class="kp-badge kp-badge-warning">
+                                        <i class="fa fa-clock-o"></i> Belum Dicek
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+
                             <td>
                                 <div class="kp-links">
                                     <?php if ($adaWeb): ?>
@@ -1122,6 +1148,13 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                             </td>
                             <td class="text-center">
                                 <div class="kp-actions">
+                                    <!-- TOMBOL CEK EMAIL -->
+                                    <button type="button" class="kp-icon-btn is-green btn-cek-email"
+                                        title="Cek Validitas Email"
+                                        data-id="<?= $k['id'] ?>">
+                                        <i class="fa fa-envelope-o"></i>
+                                    </button>
+
                                     <button type="button" class="kp-icon-btn is-blue"
                                         onclick="showCompanyDetail(<?= $k['id'] ?>)" title="Lihat detail">
                                         <i class="fa fa-eye"></i>
@@ -1536,7 +1569,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
 
 <?= $this->section('scripts') ?>
 <script>
-    $(function () {
+    $(function() {
         var $modal = $('#modalKontak');
         var fields = [
             'kategori_id', 'nama', 'nama_perusahaan', 'email', 'no_hp', 'website',
@@ -1545,7 +1578,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         ];
 
         // Isi modal sesuai tombol yang diklik (tambah / ubah)
-        $modal.on('show.bs.modal', function (e) {
+        $modal.on('show.bs.modal', function(e) {
             var btn = e.relatedTarget;
             if (!btn) return; // dibuka otomatis setelah error validasi
 
@@ -1555,7 +1588,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
             $('#formKontak').attr('action', $btn.data('aksi'));
             $('#modalKontakJudul').text($btn.data('judul'));
 
-            fields.forEach(function (f) {
+            fields.forEach(function(f) {
                 var nilai = data[f];
                 if (nilai === null || nilai === undefined) {
                     nilai = (f === 'jumlah_tidak_terkirim') ? 0 : '';
@@ -1567,7 +1600,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
             $modal.find('.pesan-error').remove();
         });
 
-        $modal.on('shown.bs.modal', function () {
+        $modal.on('shown.bs.modal', function() {
             $('#nama_perusahaan').focus();
         });
 
@@ -1610,36 +1643,36 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
     }
 
     function executeBulkDelete() {
-        var ids = $('.row-select:checked').map(function () {
+        var ids = $('.row-select:checked').map(function() {
             return this.value;
         }).get();
         if (!ids.length) return;
         if (!confirm('Hapus ' + ids.length + ' data perusahaan yang dipilih? Tindakan ini tidak dapat dibatalkan.')) return;
 
         var body = new URLSearchParams();
-        ids.forEach(function (id) {
+        ids.forEach(function(id) {
             body.append('ids[]', id);
         });
         body.append(csrfTokenName, csrfHash);
 
         fetch(BASE + '/bulk-delete', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: body
-        })
-            .then(function (r) {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: body
+            })
+            .then(function(r) {
                 return r.json();
             })
-            .then(function (d) {
+            .then(function(d) {
                 if (d.success) {
                     location.reload();
                 } else {
                     alert(d.message || 'Gagal menghapus data');
                 }
             })
-            .catch(function (e) {
+            .catch(function(e) {
                 alert('Kesalahan jaringan: ' + e.message);
             });
     }
@@ -1647,7 +1680,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
     // ---------- Detail ----------
     function parseProduk(text) {
         var out = '<ol style="margin:0;padding-left:18px">';
-        text.split('\n').forEach(function (line) {
+        text.split('\n').forEach(function(line) {
             line = line.replace(/^\d+[\.\)]\s*/, '').trim();
             if (!line) return;
             var parts = line.split(/\s+[–—\-]\s+/);
@@ -1676,31 +1709,39 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         // Hanya http/https yang dijadikan link (mencegah link berbahaya dari data impor)
         function linkAman(u) {
             u = String(u || '').trim();
-            if (!u || u === '-') { return ''; }
-            if (!/^https?:\/\//i.test(u)) { u = 'https://' + u; }
+            if (!u || u === '-') {
+                return '';
+            }
+            if (!/^https?:\/\//i.test(u)) {
+                u = 'https://' + u;
+            }
             return /^https?:\/\/[^\s]+$/i.test(u) ? u : '';
         }
 
         function tautan(u, teks) {
-            if (kosong(u)) { return '-'; }
+            if (kosong(u)) {
+                return '-';
+            }
             var h = linkAman(u);
             return h ? '<a href="' + esc(h) + '" target="_blank" rel="noopener">' + esc(teks || u) + '</a>' : esc(u);
         }
 
         function kolom(label, isiHtml, penuh) {
-            return '<div class="' + (penuh ? 'col-md-12' : 'col-md-6') + '" style="margin-top:12px">'
-                + '<span class="kp-label">' + esc(label) + '</span><div style="word-break:break-word">' + isiHtml + '</div></div>';
+            return '<div class="' + (penuh ? 'col-md-12' : 'col-md-6') + '" style="margin-top:12px">' +
+                '<span class="kp-label">' + esc(label) + '</span><div style="word-break:break-word">' + isiHtml + '</div></div>';
         }
 
         // Blok teks panjang: tampil penuh, tidak dipotong
         function blokTeks(v, kosongTeks) {
-            if (kosong(v)) { return '<em class="kp-muted">' + esc(kosongTeks) + '</em>'; }
+            if (kosong(v)) {
+                return '<em class="kp-muted">' + esc(kosongTeks) + '</em>';
+            }
             return '<div class="kp-produk" style="max-height:none;overflow:visible;white-space:pre-wrap;word-break:break-word">' + esc(v) + '</div>';
         }
 
         function bagian(judul, isiHtml) {
-            return '<div class="col-md-12" style="margin-top:16px;border-top:1px solid #e7e9ed;padding-top:12px">'
-                + '<strong>' + judul + '</strong><div style="margin-top:8px">' + isiHtml + '</div></div>';
+            return '<div class="col-md-12" style="margin-top:16px;border-top:1px solid #e7e9ed;padding-top:12px">' +
+                '<strong>' + judul + '</strong><div style="margin-top:8px">' + isiHtml + '</div></div>';
         }
 
         // ---------- Keadaan awal ----------
@@ -1709,8 +1750,10 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         $('#modalCompanyDetail').modal('show');
 
         fetch(BASE + '/detail/' + id)
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
+            .then(function(r) {
+                return r.json();
+            })
+            .then(function(res) {
                 if (!res.success || !res.company) {
                     $body.html('<div class="alert alert-danger">' + esc(res.error || 'Gagal memuat detail') + '</div>');
                     return;
@@ -1756,22 +1799,28 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 var dipakai = {};
                 var html = '<div class="row">';
 
-                DAFTAR.forEach(function (d) {
-                    if (!(d[0] in c)) { return; }
+                DAFTAR.forEach(function(d) {
+                    if (!(d[0] in c)) {
+                        return;
+                    }
                     dipakai[d[0]] = true;
-                    var v = d[0] === 'status_analisis'
-                        ? '<span class="kp-badge kp-badge-primary">' + nilai(c[d[0]]) + '</span>'
-                        : nilai(c[d[0]]);
+                    var v = d[0] === 'status_analisis' ?
+                        '<span class="kp-badge kp-badge-primary">' + nilai(c[d[0]]) + '</span>' :
+                        nilai(c[d[0]]);
                     html += kolom(d[1], v, false);
                 });
 
                 html += kolom('Website', tautan(c.website), false);
                 html += kolom('Link Google Maps', tautan(c.maps_url, 'Buka peta'), false);
                 html += kolom('Link Catalog', tautan(c.link_catalog, 'Buka katalog'), false);
-                KHUSUS.forEach(function (k) { dipakai[k] = true; });
+                KHUSUS.forEach(function(k) {
+                    dipakai[k] = true;
+                });
 
-                PENUH.forEach(function (d) {
-                    if (!(d[0] in c)) { return; }
+                PENUH.forEach(function(d) {
+                    if (!(d[0] in c)) {
+                        return;
+                    }
                     dipakai[d[0]] = true;
                     html += kolom(d[1], kosong(c[d[0]]) ? '-' : '<div style="white-space:pre-wrap">' + esc(c[d[0]]) + '</div>', true);
                 });
@@ -1782,17 +1831,17 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 // Produk hasil AI (teks)
                 var produk = '<em class="kp-muted">Belum ada produk yang dianalisis.</em>';
                 if (!kosong(c.produk_yang_dijual_auto)) {
-                    produk = (typeof parseProduk === 'function')
-                        ? parseProduk(c.produk_yang_dijual_auto)
-                        : blokTeks(c.produk_yang_dijual_auto, '');
+                    produk = (typeof parseProduk === 'function') ?
+                        parseProduk(c.produk_yang_dijual_auto) :
+                        blokTeks(c.produk_yang_dijual_auto, '');
                 }
                 html += bagian('Hasil Produk Yang Dijual (Auto)', produk);
 
                 // Daftar produk tersimpan (tabel)
                 if (res.products && res.products.length) {
-                    var tabel = '<div class="table-responsive"><table class="table table-bordered table-condensed" style="margin-bottom:0">'
-                        + '<thead><tr><th style="width:40px">#</th><th>Nama (Indonesia)</th><th>Nama (English)</th><th>Merek</th></tr></thead><tbody>';
-                    res.products.forEach(function (p, i) {
+                    var tabel = '<div class="table-responsive"><table class="table table-bordered table-condensed" style="margin-bottom:0">' +
+                        '<thead><tr><th style="width:40px">#</th><th>Nama (Indonesia)</th><th>Nama (English)</th><th>Merek</th></tr></thead><tbody>';
+                    res.products.forEach(function(p, i) {
                         tabel += '<tr><td>' + (i + 1) + '</td><td>' + nilai(p.nama_produk_id) + '</td><td>' + nilai(p.nama_produk_en) + '</td><td>' + nilai(p.brand) + '</td></tr>';
                     });
                     tabel += '</tbody></table></div>';
@@ -1801,8 +1850,10 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
 
                 // Data lain pada baris perusahaan yang belum tampil di atas (kolom baru otomatis ikut)
                 var lain = '';
-                Object.keys(c).forEach(function (k) {
-                    if (dipakai[k] || SEMBUNYI.indexOf(k) !== -1 || kosong(c[k])) { return; }
+                Object.keys(c).forEach(function(k) {
+                    if (dipakai[k] || SEMBUNYI.indexOf(k) !== -1 || kosong(c[k])) {
+                        return;
+                    }
                     lain += '<tr><td style="width:35%"><span class="kp-label">' + esc(k) + '</span></td><td style="word-break:break-word">' + esc(c[k]) + '</td></tr>';
                 });
                 if (lain) {
@@ -1811,10 +1862,10 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
 
                 // Riwayat analisis
                 if (res.history && res.history.length) {
-                    var riwayat = res.history.map(function (h) {
-                        var baris = Object.keys(h).filter(function (k) {
+                    var riwayat = res.history.map(function(h) {
+                        var baris = Object.keys(h).filter(function(k) {
                             return SEMBUNYI.indexOf(k) === -1 && !kosong(h[k]);
-                        }).map(function (k) {
+                        }).map(function(k) {
                             return '<div><span class="kp-label">' + esc(k) + '</span>: ' + esc(h[k]) + '</div>';
                         }).join('');
                         return '<div style="padding:6px 0;border-top:1px solid #eef0f2;font-size:13px;word-break:break-word">' + baris + '</div>';
@@ -1825,13 +1876,13 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 // Sumber informasi
                 var sumber = '<span class="kp-muted kp-small">Belum ada riwayat pengambilan sumber.</span>';
                 if (res.sources && res.sources.length) {
-                    sumber = res.sources.map(function (s) {
+                    sumber = res.sources.map(function(s) {
                         var ok = s.status_pengambilan === 'sukses';
-                        return '<div style="padding:6px 0;border-top:1px solid #eef0f2;font-size:13px">'
-                            + '<div style="display:flex;justify-content:space-between"><strong>' + esc((s.jenis_sumber || '').toUpperCase()) + '</strong>'
-                            + '<span class="kp-badge ' + (ok ? 'kp-badge-success' : 'kp-badge-danger') + '">' + (ok ? 'Sukses' : 'Gagal') + '</span></div>'
-                            + (s.url_sumber ? '<div class="kp-muted" style="word-break:break-all">' + tautan(s.url_sumber) + '</div>' : '')
-                            + (s.pesan_error ? '<div class="text-danger">' + esc(s.pesan_error) + '</div>' : '') + '</div>';
+                        return '<div style="padding:6px 0;border-top:1px solid #eef0f2;font-size:13px">' +
+                            '<div style="display:flex;justify-content:space-between"><strong>' + esc((s.jenis_sumber || '').toUpperCase()) + '</strong>' +
+                            '<span class="kp-badge ' + (ok ? 'kp-badge-success' : 'kp-badge-danger') + '">' + (ok ? 'Sukses' : 'Gagal') + '</span></div>' +
+                            (s.url_sumber ? '<div class="kp-muted" style="word-break:break-all">' + tautan(s.url_sumber) + '</div>' : '') +
+                            (s.pesan_error ? '<div class="text-danger">' + esc(s.pesan_error) + '</div>' : '') + '</div>';
                     }).join('');
                 }
                 html += bagian('Status Sumber Informasi', sumber);
@@ -1839,7 +1890,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 html += '</div>';
                 $body.html(html);
             })
-            .catch(function (e) {
+            .catch(function(e) {
                 $body.html('<div class="alert alert-danger">Kesalahan jaringan: ' + esc(e.message) + '</div>');
             });
     }
@@ -1852,14 +1903,14 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         $('#modalImportAll').modal('show');
 
         fetch(BASE + '/import-preview', {
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
-            .then(function (r) {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(function(r) {
                 return r.json();
             })
-            .then(function (res) {
+            .then(function(res) {
                 updateCsrf(res);
                 if (!res.success) {
                     alert(res.error || 'Gagal memuat preview data import.');
@@ -1874,7 +1925,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 $('#prevSkippedTotal').text(res.dilewati.total);
 
                 var $b = $('#prevSkippedBreakdown').empty();
-                (res.dilewati.breakdown || []).forEach(function (it) {
+                (res.dilewati.breakdown || []).forEach(function(it) {
                     $b.append('<div class="kp-row"><span>' + esc(it.label) + '</span><span class="kp-badge">' + esc(it.count) + '</span></div>');
                 });
 
@@ -1882,7 +1933,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 $('#importAllContent').show();
                 $('#btnExecuteImportAll').prop('disabled', !(res.akan_diimpor.perusahaan > 0));
             })
-            .catch(function (e) {
+            .catch(function(e) {
                 alert('Kesalahan jaringan: ' + e.message);
                 $('#modalImportAll').modal('hide');
             });
@@ -1895,17 +1946,17 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Mengimpor data... harap tunggu');
 
         fetch(BASE + '/import-all', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRF-TOKEN': csrfHash
-            },
-            body: postData()
-        })
-            .then(function (r) {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfHash
+                },
+                body: postData()
+            })
+            .then(function(r) {
                 return r.json();
             })
-            .then(function (res) {
+            .then(function(res) {
                 updateCsrf(res);
                 $btn.prop('disabled', false).html(label);
                 $('#modalImportAll').modal('hide');
@@ -1915,14 +1966,14 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 }
                 showImportResult('Ringkasan Hasil Import Semua', res.summary, false);
             })
-            .catch(function (e) {
+            .catch(function(e) {
                 $btn.prop('disabled', false).html(label);
                 alert('Kesalahan jaringan: ' + e.message);
             });
     }
 
     // ---------- Import satu perusahaan ----------
-    $(document).on('click', '.btn-import-supplier', function (e) {
+    $(document).on('click', '.btn-import-supplier', function(e) {
         e.preventDefault();
         var d = this.dataset;
         var n = parseInt(d.products || '0', 10);
@@ -1942,21 +1993,21 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         $('#modalImportResult').modal('show');
 
         fetch(BASE + '/import-single/' + id, {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRF-TOKEN': csrfHash
-            },
-            body: postData()
-        })
-            .then(function (r) {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfHash
+                },
+                body: postData()
+            })
+            .then(function(r) {
                 return r.json();
             })
-            .then(function (res) {
+            .then(function(res) {
                 updateCsrf(res);
                 showImportResult('Hasil Import: ' + name, res, true);
             })
-            .catch(function (e) {
+            .catch(function(e) {
                 $('#modalImportResultBody').html('<div class="alert alert-danger">Kesalahan jaringan: ' + esc(e.message) + '</div>');
                 $('#modalImportResultFooter').html('<button type="button" class="btn kp-btn kp-btn-secondary" data-dismiss="modal">Tutup</button>');
             });
@@ -1971,7 +2022,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         return '<h5 class="' + cls + '" style="margin-top:14px"><strong>' + judul + ' (' + rows.length + ')</strong></h5>' +
             '<div class="table-responsive" style="max-height:180px;overflow-y:auto"><table class="table table-bordered table-condensed" style="font-size:12.5px">' +
             '<thead><tr><th>Perusahaan</th><th>' + colA + '</th></tr></thead><tbody>' +
-            rows.map(function (r) {
+            rows.map(function(r) {
                 return '<tr><td>' + esc(r.nama) + '</td><td>' + esc(r[colB]) + '</td></tr>';
             }).join('') +
             '</tbody></table></div>';
@@ -2017,108 +2068,156 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
 
 
 
-   // ---------- Analisis AI per kontak ----------
-function azSet(state, title, sub, detailHtml) {
-    var icons = {
-        loading: '<i class="fa fa-spinner fa-spin"></i>',
-        success: '<i class="fa fa-check-circle"></i>',
-        error:   '<i class="fa fa-times-circle"></i>'
-    };
-    $('#azIcon').attr('class', 'az-icon is-' + state).html(icons[state]);
-    $('#azTitle').text(title);
-    $('#azSub').text(sub || '');
-    $('#azDetail').html(detailHtml || '');
-    $('#azFooter').toggle(state !== 'loading');
-}
-
-function azBadge(status, perluDiperiksa) {
-    if (perluDiperiksa) return '<span class="kp-badge kp-badge-warning"><i class="fa fa-clock-o"></i> Perlu diperiksa</span>';
-    switch (status) {
-        case 'sukses':           return '<span class="kp-badge kp-badge-success"><i class="fa fa-check"></i> Sukses</span>';
-        case 'gagal':            return '<span class="kp-badge kp-badge-danger"><i class="fa fa-times"></i> Gagal</span>';
-        case 'tanpa_produk':     return '<span class="kp-badge"><i class="fa fa-ban"></i> Tanpa produk</span>';
-        case 'sumber_tidak_ada': return '<span class="kp-badge kp-badge-warning"><i class="fa fa-question"></i> Sumber kosong</span>';
-        default:                 return '<span class="kp-badge kp-badge-warning"><i class="fa fa-clock-o"></i> Belum</span>';
+    // ---------- Analisis AI per kontak ----------
+    function azSet(state, title, sub, detailHtml) {
+        var icons = {
+            loading: '<i class="fa fa-spinner fa-spin"></i>',
+            success: '<i class="fa fa-check-circle"></i>',
+            error: '<i class="fa fa-times-circle"></i>'
+        };
+        $('#azIcon').attr('class', 'az-icon is-' + state).html(icons[state]);
+        $('#azTitle').text(title);
+        $('#azSub').text(sub || '');
+        $('#azDetail').html(detailHtml || '');
+        $('#azFooter').toggle(state !== 'loading');
     }
-}
 
-function azLogs(logs) {
-    if (!logs || !logs.length) return '';
-    return '<div class="az-logs">' + logs.map(function (l) {
-        return '<div>&rsaquo; ' + esc(l) + '</div>';
-    }).join('') + '</div>';
-}
+    function azBadge(status, perluDiperiksa) {
+        if (perluDiperiksa) return '<span class="kp-badge kp-badge-warning"><i class="fa fa-clock-o"></i> Perlu diperiksa</span>';
+        switch (status) {
+            case 'sukses':
+                return '<span class="kp-badge kp-badge-success"><i class="fa fa-check"></i> Sukses</span>';
+            case 'gagal':
+                return '<span class="kp-badge kp-badge-danger"><i class="fa fa-times"></i> Gagal</span>';
+            case 'tanpa_produk':
+                return '<span class="kp-badge"><i class="fa fa-ban"></i> Tanpa produk</span>';
+            case 'sumber_tidak_ada':
+                return '<span class="kp-badge kp-badge-warning"><i class="fa fa-question"></i> Sumber kosong</span>';
+            default:
+                return '<span class="kp-badge kp-badge-warning"><i class="fa fa-clock-o"></i> Belum</span>';
+        }
+    }
 
-$(document).on('click', '.btn-analisis-ai', function () {
-    var $btn = $(this);
-    if ($btn.prop('disabled')) return;
+    function azLogs(logs) {
+        if (!logs || !logs.length) return '';
+        return '<div class="az-logs">' + logs.map(function(l) {
+            return '<div>&rsaquo; ' + esc(l) + '</div>';
+        }).join('') + '</div>';
+    }
 
-    var $tr  = $btn.closest('tr');
-    var nama = $btn.data('nama') || '';
+    $(document).on('click', '.btn-analisis-ai', function() {
+        var $btn = $(this);
+        if ($btn.prop('disabled')) return;
 
-    $btn.prop('disabled', true);
-    azSet('loading', 'Menganalisis...', nama ? 'Perusahaan: ' + nama : 'Mohon tunggu, proses bisa memakan waktu.');
-    $('#modalAnalisis').modal('show');
+        var $tr = $btn.closest('tr');
+        var nama = $btn.data('nama') || '';
 
-    var body = new URLSearchParams();
-    body.append(csrfTokenName, csrfHash);
+        $btn.prop('disabled', true);
+        azSet('loading', 'Menganalisis...', nama ? 'Perusahaan: ' + nama : 'Mohon tunggu, proses bisa memakan waktu.');
+        $('#modalAnalisis').modal('show');
 
-    fetch($btn.data('url'), {
-        method: 'POST',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': csrfHash,
-            'Accept': 'application/json'
-        },
-        body: body
-    })
-        .then(function (r) {
-            return r.json().catch(function () {
-                throw new Error('Server mengembalikan status ' + r.status + ' (bukan JSON).');
+        var body = new URLSearchParams();
+        body.append(csrfTokenName, csrfHash);
+
+        fetch($btn.data('url'), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfHash,
+                    'Accept': 'application/json'
+                },
+                body: body
+            })
+            .then(function(r) {
+                return r.json().catch(function() {
+                    throw new Error('Server mengembalikan status ' + r.status + ' (bukan JSON).');
+                });
+            })
+            .then(function(json) {
+                updateCsrf(json);
+
+                // ----- GAGAL -----
+                if (!json.success) {
+                    var alasan = json.error || 'Analisis gagal.';
+                    var detail = '<div class="az-error-box"><strong>Penyebab:</strong><br>' + esc(alasan) + '</div>' + azLogs(json.logs);
+                    azSet('error', 'Analisis Gagal', nama, detail);
+                    return;
+                }
+
+                // ----- SUKSES -----
+                var isi, judul = 'Analisis Berhasil',
+                    sub = nama;
+                if (json.skipped) {
+                    judul = 'Dilewati';
+                    isi = '<div class="az-result">' + esc(json.message) + '</div>';
+                } else if (json.no_product) {
+                    isi = '<div class="az-result">AI menyimpulkan: tidak ada produk fisik yang dijual.</div>';
+                } else {
+                    isi = '<div class="az-result">' + esc(json.formatted_text || 'Tidak ada hasil.') + '</div>';
+                }
+                if (json.is_perlu_diperiksa) {
+                    judul = 'Selesai, Perlu Diperiksa';
+                }
+                azSet('success', judul, sub, isi + azLogs(json.logs));
+
+                // ----- Perbarui baris tabel langsung -----
+                $tr.find('.js-status').html(azBadge(json.status, json.is_perlu_diperiksa));
+
+                var teks = json.formatted_text || '';
+                $tr.find('.js-produk').html(
+                    teks ? '<div class="kp-produk">' + esc(teks) + '</div>' :
+                    '<span class="kp-muted"><em>Belum ada hasil analisis.</em></span>'
+                );
+            })
+            .catch(function(err) {
+                azSet('error', 'Analisis Gagal', nama,
+                    '<div class="az-error-box"><strong>Penyebab:</strong><br>' + esc(err.message || 'Kesalahan jaringan.') + '</div>');
+            })
+            .finally(function() {
+                $btn.prop('disabled', false);
             });
+    });
+
+        // ---------- Cek Email Per Baris ----------
+    $(document).on('click', '.btn-cek-email', function () {
+        var $btn = $(this);
+        var id = $btn.data('id');
+        var $statusCell = $('.js-status-email[data-id="' + id + '"]');
+
+        // Tampilkan loading
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i>');
+
+        var body = new URLSearchParams();
+        body.append(csrfTokenName, csrfHash);
+
+        fetch(BASE + '/cek-email/' + id, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrfHash
+            },
+            body: body
         })
-        .then(function (json) {
-            updateCsrf(json);
-
-            // ----- GAGAL -----
-            if (!json.success) {
-                var alasan = json.error || 'Analisis gagal.';
-                var detail = '<div class="az-error-box"><strong>Penyebab:</strong><br>' + esc(alasan) + '</div>' + azLogs(json.logs);
-                azSet('error', 'Analisis Gagal', nama, detail);
-                return;
-            }
-
-            // ----- SUKSES -----
-            var isi, judul = 'Analisis Berhasil', sub = nama;
-            if (json.skipped) {
-                judul = 'Dilewati';
-                isi = '<div class="az-result">' + esc(json.message) + '</div>';
-            } else if (json.no_product) {
-                isi = '<div class="az-result">AI menyimpulkan: tidak ada produk fisik yang dijual.</div>';
+        .then(r => r.json())
+        .then(res => {
+            updateCsrf(res);
+            if (res.success) {
+                var badge = '';
+                if (res.status_email === 'terdaftar') {
+                    badge = '<span class="kp-badge kp-badge-success" title="' + esc(res.detail_email) + '"><i class="fa fa-check"></i> Terdaftar</span>';
+                } else {
+                    badge = '<span class="kp-badge kp-badge-danger" title="' + esc(res.detail_email) + '"><i class="fa fa-times"></i> Tidak Terdaftar</span>';
+                }
+                $statusCell.html(badge);
             } else {
-                isi = '<div class="az-result">' + esc(json.formatted_text || 'Tidak ada hasil.') + '</div>';
+                alert(res.message || 'Gagal mengecek email.');
             }
-            if (json.is_perlu_diperiksa) {
-                judul = 'Selesai, Perlu Diperiksa';
-            }
-            azSet('success', judul, sub, isi + azLogs(json.logs));
-
-            // ----- Perbarui baris tabel langsung -----
-            $tr.find('.js-status').html(azBadge(json.status, json.is_perlu_diperiksa));
-
-            var teks = json.formatted_text || '';
-            $tr.find('.js-produk').html(
-                teks ? '<div class="kp-produk">' + esc(teks) + '</div>'
-                     : '<span class="kp-muted"><em>Belum ada hasil analisis.</em></span>'
-            );
         })
-        .catch(function (err) {
-            azSet('error', 'Analisis Gagal', nama,
-                '<div class="az-error-box"><strong>Penyebab:</strong><br>' + esc(err.message || 'Kesalahan jaringan.') + '</div>');
-        })
-        .finally(function () {
-            $btn.prop('disabled', false);
+        .catch(e => alert('Kesalahan jaringan: ' + e.message))
+        .finally(() => {
+            // Kembalikan tombol ke semula
+            $btn.prop('disabled', false).html('<i class="fa fa-envelope-o"></i>');
         });
-});
+    });
 </script>
 <?= $this->endSection() ?>
