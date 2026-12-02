@@ -7,13 +7,13 @@ use CodeIgniter\Model;
 class RiwayatAnalisisModel extends Model
 {
     protected $table            = 'riwayat_analisis';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_riwayat_analisis';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'kontak_email_id',
+        'id_perusahaan',
         'status',
         'sumber_digunakan',
         'hasil_mentah',
@@ -26,13 +26,12 @@ class RiwayatAnalisisModel extends Model
 
     /**
      * Mengambil riwayat terbaru beserta nama perusahaan
-     * (relasi: riwayat_analisis.kontak_email_id -> kontak_email.id)
      */
     public function getRecentWithPerusahaan(int $limit = 10): array
     {
-        return $this->select('riwayat_analisis.*, kontak_email.nama_perusahaan, kontak_email.nomor_excel')
-            ->join('kontak_email', 'kontak_email.id = riwayat_analisis.kontak_email_id', 'left')
-            ->orderBy('riwayat_analisis.id', 'DESC')
+        return $this->select('riwayat_analisis.*, tb_perusahaan.nama_perusahaan, tb_perusahaan.nomor_excel')
+            ->join('tb_perusahaan', 'tb_perusahaan.id_perusahaan = riwayat_analisis.id_perusahaan', 'left')
+            ->orderBy('riwayat_analisis.id_riwayat_analisis', 'DESC')
             ->limit($limit)
             ->findAll();
     }
@@ -42,12 +41,27 @@ class RiwayatAnalisisModel extends Model
      */
     public function getFiltered(array $filter = [], int $limit = 20, int $offset = 0): array
     {
-        $builder = $this->select('riwayat_analisis.*, kontak_email.nama_perusahaan, kontak_email.nomor_excel')
-            ->join('kontak_email', 'kontak_email.id = riwayat_analisis.kontak_email_id', 'left');
+        $builder = $this->select('riwayat_analisis.*, tb_perusahaan.nama_perusahaan, tb_perusahaan.nomor_excel')
+            ->join('tb_perusahaan', 'tb_perusahaan.id_perusahaan = riwayat_analisis.id_perusahaan', 'left');
 
-        $this->applyFilter($builder, $filter);
+        if (!empty($filter['status'])) {
+            $builder->where('riwayat_analisis.status', $filter['status']);
+        }
 
-        return $builder->orderBy('riwayat_analisis.id', 'DESC')
+        if (!empty($filter['id_perusahaan'])) {
+            $builder->where('riwayat_analisis.id_perusahaan', $filter['id_perusahaan']);
+        }
+
+        if (!empty($filter['search'])) {
+            $search = $filter['search'];
+            $builder->groupStart()
+                ->like('tb_perusahaan.nama_perusahaan', $search)
+                ->orLike('riwayat_analisis.pesan_error', $search)
+                ->orLike('riwayat_analisis.sumber_digunakan', $search)
+                ->groupEnd();
+        }
+
+        return $builder->orderBy('riwayat_analisis.id_riwayat_analisis', 'DESC')
             ->limit($limit, $offset)
             ->get()
             ->getResultArray();
@@ -58,33 +72,26 @@ class RiwayatAnalisisModel extends Model
      */
     public function countFiltered(array $filter = []): int
     {
-        $builder = $this->join('kontak_email', 'kontak_email.id = riwayat_analisis.kontak_email_id', 'left');
+        $builder = $this->join('tb_perusahaan', 'tb_perusahaan.id_perusahaan = riwayat_analisis.id_perusahaan', 'left');
 
-        $this->applyFilter($builder, $filter);
-
-        return $builder->countAllResults();
-    }
-
-    /**
-     * Filter bersama untuk getFiltered() dan countFiltered()
-     */
-    private function applyFilter($builder, array $filter): void
-    {
         if (!empty($filter['status'])) {
             $builder->where('riwayat_analisis.status', $filter['status']);
         }
 
-        if (!empty($filter['kontak_email_id'])) {
-            $builder->where('riwayat_analisis.kontak_email_id', $filter['kontak_email_id']);
+        if (!empty($filter['id_perusahaan'])) {
+            $builder->where('riwayat_analisis.id_perusahaan', $filter['id_perusahaan']);
         }
 
         if (!empty($filter['search'])) {
             $search = $filter['search'];
             $builder->groupStart()
-                ->like('kontak_email.nama_perusahaan', $search)
+                ->like('tb_perusahaan.nama_perusahaan', $search)
                 ->orLike('riwayat_analisis.pesan_error', $search)
                 ->orLike('riwayat_analisis.sumber_digunakan', $search)
                 ->groupEnd();
         }
+
+        return $builder->countAllResults();
     }
 }
+

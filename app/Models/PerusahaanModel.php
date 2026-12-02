@@ -91,9 +91,9 @@ class PerusahaanModel extends Model
 
         $stats['total_dianalisis'] = $stats['sukses'] + $stats['manual_edit'];
 
-        // Hitung total produk di tabel produk_perusahaan (jika tabelnya sudah ada)
-        if ($db->tableExists('produk_perusahaan')) {
-            $stats['total_produk'] = (int) $db->table('produk_perusahaan')->countAll();
+        // Hitung total produk di tabel tb_produk_perusahaan (jika tabelnya sudah ada)
+        if ($db->tableExists('tb_produk_perusahaan')) {
+            $stats['total_produk'] = (int) $db->table('tb_produk_perusahaan')->countAll();
         }
 
         return $stats;

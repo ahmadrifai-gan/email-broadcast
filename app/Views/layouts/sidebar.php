@@ -46,13 +46,50 @@
                     </li>
                     <li class="<?= url_is('kategori') || url_is('kategori/*') ? 'active' : '' ?>">
                         <a href="<?= site_url('kategori') ?>">
-                            <i class="fa fa-folder-open"></i> <span>Kategori Kontak</span>
+                            <i class="fa fa-folder-open"></i> <span>Kategori Perusahaan</span>
                         </a>
                     </li>
                     <li class="<?= url_is('kontak*') ? 'active' : '' ?>">
                         <a href="<?= site_url('kontak') ?>">
-                            <i class="fa fa-address-book-o"></i> <span>Data Kontak</span>
+                            <i class="fa fa-address-book-o"></i> <span>Master Data</span>
                         </a>
+                    </li>
+                    <li class="treeview <?= url_is('data_kontak*') || url_is('produk-perusahaan*') || url_is('history-ekspor*') ? 'active' : '' ?>">
+                        <a href="#">
+                            <i class="fa fa-bar-chart"></i> <span>Data Perusahaan</span>
+                            <i class="fa fa-angle-left pull-right"></i>
+                        </a>
+                        <ul class="treeview-menu">
+                            <li class="<?= url_is('data_kontak/website*') ? 'active' : '' ?>">
+                                <a href="<?= site_url('data_kontak/website') ?>">
+                                    <i class="fa fa-circle-o"></i> Data Website
+                                </a>
+                            </li>
+
+                            <li class="<?= url_is('data_kontak/email*') ? 'active' : '' ?>">
+                                <a href="<?= site_url('data_kontak/email') ?>">
+                                    <i class="fa fa-circle-o"></i> Data Email
+                                </a>
+                            </li>
+
+                            <li class="<?= url_is('data_kontak/telepon*') ? 'active' : '' ?>">
+                                <a href="<?= site_url('data_kontak/telepon') ?>">
+                                    <i class="fa fa-circle-o"></i> Data No HP
+                                </a>
+                            </li>
+
+                            <li class="<?= url_is('data-kontak/produk-perusahaan*') ? 'active' : '' ?>">
+                                <a href="<?= site_url('data-kontak/produk-perusahaan') ?>">
+                                    <i class="fa fa-circle-o"></i> Produk Perusahaan
+                                </a>
+                            </li>
+
+                            <li class="<?= url_is('data-kontak/history-ekspor*') ? 'active' : '' ?>">
+                                <a href="<?= site_url('data-kontak/history-ekspor') ?>">
+                                    <i class="fa fa-circle-o"></i> History Ekspor
+                                </a>
+                            </li>
+                        </ul>
                     </li>
 
                     <li class="header">EMAIL BROADCAST</li>
@@ -121,31 +158,6 @@
                             <i class="fa fa-search"></i> <span>Extractor Email</span>
                         </a>
                     </li>
-                    <li class="treeview <?= url_is('data_kontak*') ? 'active' : '' ?>">
-                        <a href="#">
-                            <i class="fa fa-bar-chart"></i> <span>HASIL EXTRACTOR</span>
-                            <i class="fa fa-angle-left pull-right"></i>
-                        </a>
-                        <ul class="treeview-menu">
-                            <li class="<?= url_is('data_kontak/website*') ? 'active' : '' ?>">
-                                <a href="<?= site_url('data_kontak/website') ?>">
-                                    <i class="fa fa-circle-o"></i> Data Website
-                                </a>
-                            </li>
-
-                            <li class="<?= url_is('data_kontak/email*') ? 'active' : '' ?>">
-                                <a href="<?= site_url('data_kontak/email') ?>">
-                                    <i class="fa fa-circle-o"></i> Data Email
-                                </a>
-                            </li>
-                            <li class="<?= url_is('data_kontak/telepon*') ? 'active' : '' ?>">
-                                <a href="<?= site_url('data_kontak/telepon') ?>">
-                                    <i class="fa fa-circle-o"></i> Data No HP
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
                 </ul>
 
                 <!-- Pesan kalau tidak ada hasil -->

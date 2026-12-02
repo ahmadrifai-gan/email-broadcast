@@ -357,38 +357,21 @@ class KontakController extends BaseController
     /**
      * Dapatkan detail perusahaan dalam bentuk JSON untuk Modal
      */
-   public function detail($id)
-{
-    $company = (new PerusahaanModel())->find($id);
-    if (! $company) {
-        return $this->response->setStatusCode(404)->setJSON([
-            'success' => false,
-            'error'   => 'Perusahaan tidak ditemukan.',
-        ]);
-    }
+    public function detail($id)
+    {
+        $perusahaanModel = new PerusahaanModel();
+        $produkModel     = new ProdukPerusahaanModel();
+        $riwayatModel    = new RiwayatAnalisisModel();
+        $sumberModel     = new SumberAnalisisModel();
 
-    $products = [];
-    $history  = [];
-    $sources  = [];
+        $company = $perusahaanModel->find($id);
+        if (!$company) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Perusahaan tidak ditemukan']);
+        }
 
-    // Data pendukung opsional: kegagalannya tidak boleh menggagalkan seluruh detail
-    try {
-        $products = (new ProdukPerusahaanModel())->getByPerusahaan($id);
-    } catch (\Throwable $e) {
-        log_message('warning', '[detail] Produk tidak dapat dimuat: ' . $e->getMessage());
-    }
-
-    try {
-        $history = (new RiwayatAnalisisModel())->where('perusahaan_id', $id)->orderBy('id', 'DESC')->findAll(5);
-    } catch (\Throwable $e) {
-        log_message('warning', '[detail] Riwayat tidak dapat dimuat: ' . $e->getMessage());
-    }
-
-    try {
-        $sources = (new SumberAnalisisModel())->getByPerusahaan($id);
-    } catch (\Throwable $e) {
-        log_message('warning', '[detail] Sumber tidak dapat dimuat: ' . $e->getMessage());
-    }
+        $products = $produkModel->getByPerusahaan($id);
+        $history  = $riwayatModel->where('perusahaan_id', $id)->orderBy('id', 'DESC')->findAll(5);
+        $sources  = $sumberModel->getByPerusahaan($id);
 
         return $this->response->setJSON([
             'success'  => true,
@@ -488,15 +471,15 @@ class KontakController extends BaseController
 
         // Ambil pemetaan jumlah produk per perusahaan
         $db = \Config\Database::connect();
-        $productCounts = $db->table('produk_perusahaan')
-            ->select('perusahaan_id, COUNT(*) as cnt')
-            ->groupBy('perusahaan_id')
+        $productCounts = $db->table('tb_produk_perusahaan')
+            ->select('id_perusahaan, COUNT(*) as cnt')
+            ->groupBy('id_perusahaan')
             ->get()
             ->getResultArray();
 
         $productCountMap = [];
         foreach ($productCounts as $pc) {
-            $productCountMap[(int) $pc['perusahaan_id']] = (int) $pc['cnt'];
+            $productCountMap[(int) $pc['id_perusahaan']] = (int) $pc['cnt'];
         }
 
         // Ambil semua nama_kunci yang sudah ada di tb_supplier
