@@ -1,6 +1,6 @@
 <?= $this->extend('scrapping/layout') ?>
 
-<?= $this->section('title') ?>Tabel Hasil Data #<?= $job['id'] ?> | <?= esc($job['excel_filename'] ?: $job['source_slug']) ?><?= $this->endSection() ?>
+<?= $this->section('title') ?>Tabel Hasil Data #<?= $job['id_job'] ?> | <?= esc($job['excel_filename'] ?: $job['source_slug']) ?><?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
 <style>
@@ -472,7 +472,7 @@
         <span>Kembali ke Beranda</span>
     </a>
     <span style="color: #CBD5E1;">/</span>
-    <span>Tabel Hasil Data #<?= $job['id'] ?></span>
+    <span>Tabel Hasil Data #<?= $job['id_job'] ?></span>
 </div>
 
 <!-- Header & 4 Kartu Ringkasan KPI -->
@@ -496,7 +496,7 @@
 
         <div class="summary-actions">
             <?php if (!empty($job['excel_filename'])): ?>
-                <a href="<?= site_url('scrapping/download/' . $job['id']) ?>" class="btn btn-emerald" style="font-weight: 700;">
+                <a href="<?= site_url('scrapping/download/' . $job['id_job']) ?>" class="btn btn-emerald" style="font-weight: 700;">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -620,7 +620,7 @@
                 Menampilkan <?= count($extracted_data) ?> baris data
             </span>
             <?php if (!empty($job['excel_filename'])): ?>
-                <a href="<?= site_url('scrapping/download/' . $job['id']) ?>" class="btn btn-emerald">
+                <a href="<?= site_url('scrapping/download/' . $job['id_job']) ?>" class="btn btn-emerald">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                         <polyline points="7 10 12 15 17 10"></polyline>

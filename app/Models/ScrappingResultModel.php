@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class ScrappingResultModel extends Model
 {
     protected $table            = 'scrapping_results';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_result'; // DIUBAH: sebelumnya 'id', di DB nama kolomnya 'id_result'
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
@@ -30,7 +30,7 @@ class ScrappingResultModel extends Model
     {
         $rawRows = $this->select('row_data')
             ->where('job_id', $jobId)
-            ->orderBy('id', 'ASC')
+            ->orderBy('id_result', 'ASC') // DIUBAH: 'id' menjadi 'id_result'
             ->findAll();
 
         $results = [];

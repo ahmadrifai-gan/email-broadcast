@@ -60,7 +60,7 @@ class RingkasanKampanyeController extends BaseController
             : array_values(array_filter($semua, fn($r) => $r['status'] === $f['status']));
 
         $ringkas = $this->hitungRingkas($kampanye);
-        $harian  = $this->ringkasanModel->aktivitasHarian(array_column($kampanye, 'id'));
+        $harian  = $this->ringkasanModel->aktivitasHarian(array_column($kampanye, 'id_kampanye_email'));
 
         // PERBAIKAN: Path view disesuaikan dengan struktur folder (app/Views/laporan/ringkasanKampanye.php)
         return view('laporan/ringkasanKampanye', [

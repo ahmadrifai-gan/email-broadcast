@@ -449,7 +449,7 @@ const dtP = $('#tblPick').DataTable({
     language: { ...LANG, emptyTable:'Tidak ada kontak tanpa email.' },
     columns: [
         { data:null, orderable:false, className:'text-center', render:(d, t, r) => t === 'display'
-            ? `<input type="checkbox" class="chk" data-id="${r.id}" ${STATE.draft.has(r.id) ? 'checked' : ''} ${r.has_web ? '' : 'disabled'}>` : '' },
+            ? `<input type="checkbox" class="chk" data-id="${r.id_perusahaan}" ${STATE.draft.has(r.id_perusahaan) ? 'checked' : ''} ${r.has_web ? '' : 'disabled'}>` : '' },
         { data:'nama_perusahaan', render:nameCell },
         { data:'website', render:webCell },
         { data:'last_check', className:'text-center', render:(d, t, r) => {
@@ -468,9 +468,9 @@ const dtP = $('#tblPick').DataTable({
    ================================================================== */
 async function load() {
     const k = await XT.api('/kontak');
-    STATE.kontak = k.map(r => ({ ...r, id:Number(r.id), has_web:Number(r.has_web) === 1 }));
+    STATE.kontak = k.map(r => ({ ...r, id_perusahaan:Number(r.id_perusahaan), has_web:Number(r.has_web) === 1 }));
 
-    const ids = new Set(STATE.kontak.map(r => r.id));
+    const ids = new Set(STATE.kontak.map(r => r.id_perusahaan));
     [...STATE.checked].forEach(i => { if (!ids.has(i)) STATE.checked.delete(i); });
 
     const web = STATE.kontak.filter(r => r.has_web).length;
@@ -501,11 +501,11 @@ $.fn.dataTable.ext.search.push((settings, data, idx) => {
     return f === 'fresh' ? Number(r.fresh) === 1 : Number(r.fresh) !== 1;
 });
 $('#fCheck').on('change', () => dtP.draw());
-$('#mSelAll').on('click', () => { STATE.draft = new Set(STATE.kontak.filter(r => r.has_web).map(r => r.id)); refreshDraft(); });
+$('#mSelAll').on('click', () => { STATE.draft = new Set(STATE.kontak.filter(r => r.has_web).map(r => r.id_perusahaan)); refreshDraft(); });
 $('#mSelNone').on('click', () => { STATE.draft = new Set(); refreshDraft(); });
 $('#chkAll').on('change', function () {
     const on = this.checked;
-    dtP.rows({ search:'applied' }).data().toArray().forEach(r => { if (r.has_web) on ? STATE.draft.add(r.id) : STATE.draft.delete(r.id); });
+    dtP.rows({ search:'applied' }).data().toArray().forEach(r => { if (r.has_web) on ? STATE.draft.add(r.id_perusahaan) : STATE.draft.delete(r.id_perusahaan); });
     refreshDraft();
 });
 $('#tblPick tbody').on('change', '.chk', function () {
@@ -532,7 +532,7 @@ function recalcBatch() {
     STATE.batchOf = new Map();
     let n = 0;
     STATE.kontak.forEach(r => {
-        if (STATE.checked.has(r.id) && n < limit) { STATE.batchOf.set(r.id, Math.floor(n / size) + 1); n++; }
+        if (STATE.checked.has(r.id_perusahaan) && n < limit) { STATE.batchOf.set(r.id_perusahaan, Math.floor(n / size) + 1); n++; }
     });
     STATE.taken = n;
     STATE.totalBatches = Math.ceil(n / size);
@@ -594,8 +594,8 @@ function afterSelection() {
 
 function renderQueue() {
     const approx = !!STATE.approx;
-    dtQ.clear().rows.add(STATE.kontak.filter(r => STATE.batchOf.has(r.id))
-        .map(r => ({ ...r, batch: STATE.batchOf.get(r.id), approx, status:'pending', note:'' }))).draw(false);
+    dtQ.clear().rows.add(STATE.kontak.filter(r => STATE.batchOf.has(r.id_perusahaan))
+        .map(r => ({ ...r, batch: STATE.batchOf.get(r.id_perusahaan), approx, status:'pending', note:'' }))).draw(false);
 }
 
 /* ==================================================================
@@ -612,7 +612,7 @@ async function doStart() {
     }
 
     // kirim SEMUA kontak terpilih (urut sesuai tabel); server menentukan total & batch final
-    const ids = STATE.kontak.filter(r => STATE.checked.has(r.id)).map(r => r.id);
+    const ids = STATE.kontak.filter(r => STATE.checked.has(r.id_perusahaan)).map(r => r.id_perusahaan);
     const S = allSpecs();
 
     Swal.fire({ title:'Menyiapkan antrean...', allowOutsideClick:false, didOpen:() => Swal.showLoading() });
@@ -662,7 +662,7 @@ async function poll() {
         if (busy && !STATE.apiValidated) setApiValidated(true);
 
         if (j) {
-            const url = DETAIL_BASE + '/' + j.id;
+            const url = DETAIL_BASE + '/' + j.id_extract_job;
             $('#lnkLast').attr('href', url).show();
             $('#lnkActive').attr('href', url);
             $('#activeJob').toggle(busy);
@@ -670,7 +670,7 @@ async function poll() {
             $('#stBadge').attr('class', 'label label-' + (busy ? 'primary' : 'default')).text(busy ? 'Berjalan' : 'Siap');
 
             // daftar kontak tanpa email berubah saat proses jalan (auto-fill)
-            const sig = [j.id, j.status, j.processed_count, j.found_count].join(':');
+            const sig = [j.id_extract_job, j.status, j.processed_count, j.found_count].join(':');
             if (sig !== poll.sig) { poll.sig = sig; if (STATE.apiValidated) await load(); }
         } else {
             $('#activeJob, #lnkLast').hide();

@@ -472,7 +472,7 @@
                             <select name="kategori_id" id="kategori_id" class="form-control">
                                 <option value="">-- Pilih Kategori --</option>
                                 <?php foreach ($kategori as $k): ?>
-                                    <option value="<?= $k['id'] ?>" <?= old('kategori_id') == $k['id'] ? 'selected' : '' ?>>
+                                    <option value="<?= $k['id_kategori_template_email'] ?>" <?= old('kategori_id') == $k['id_kategori_template_email'] ? 'selected' : '' ?>>
                                         <?= esc($k['nama_kategori']) ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -497,8 +497,8 @@
                             <select name="smtp_setting_id" id="smtp_setting_id" class="form-control">
                                 <option value="">— Pakai SMTP aktif default —</option>
                                 <?php foreach (($smtpList ?? []) as $s): ?>
-                                    <option value="<?= (int) $s['id'] ?>"
-                                        <?= (string) old('smtp_setting_id') === (string) $s['id'] ? 'selected' : '' ?>>
+                                    <option value="<?= (int) $s['id_smtp_setting'] ?>"
+                                        <?= (string) old('smtp_setting_id') === (string) $s['id_smtp_setting'] ? 'selected' : '' ?>>
                                         <?= esc($s['nama']) ?> (<?= esc($s['from_email']) ?>)
                                         <?= (int) $s['is_active'] === 1 ? ' • AKTIF' : '' ?>
                                     </option>
@@ -1018,7 +1018,7 @@
 
                 <?php
                     $katNama = [];
-                    foreach (($kategoriKontak ?? []) as $kt) { $katNama[(int) $kt['id']] = $kt['nama']; }
+                    foreach (($kategoriKontak ?? []) as $kt) { $katNama[(int) $kt['id_kategori']] = $kt['nama']; }
                     $totalKontak = !empty($kontak) ? count($kontak) : 0;
                 ?>
                 <div class="kt-toolbar">
@@ -1036,7 +1036,7 @@
                     <select id="ktFilterKategori" class="form-control input-sm">
                         <option value="">Semua kategori (<?= (int) $totalKontak ?>)</option>
                         <?php foreach (($kategoriKontak ?? []) as $kt): ?>
-                            <option value="<?= (int) $kt['id'] ?>"><?= esc($kt['nama']) ?> (<?= (int) $kt['jumlah'] ?>)</option>
+                            <option value="<?= (int) $kt['id_kategori'] ?>"><?= esc($kt['nama']) ?> (<?= (int) $kt['jumlah'] ?>)</option>
                         <?php endforeach; ?>
                         <?php if (!empty($tanpaKategori)): ?>
                             <option value="0">Tanpa kategori (<?= (int) $tanpaKategori ?>)</option>
@@ -1074,7 +1074,7 @@
                                     $kidEfektif = ($namaKat !== '') ? $kid : 0;
                                 ?>
                                 <tr class="kontak-modal-row"
-                                    data-id="<?= (int) $k['id'] ?>"
+                                    data-id="<?= (int) $k['id_perusahaan'] ?>"
                                     data-kategori="<?= $kidEfektif ?>"
                                     data-kategori-nama="<?= esc($namaKat !== '' ? $namaKat : 'Tanpa kategori') ?>"
                                     data-nama="<?= esc($k['nama'] ?? '') ?>"
@@ -1083,7 +1083,7 @@
                                     data-email="<?= esc($k['email'] ?? '') ?>"
                                     data-kota="<?= esc($k['kota_kabupaten'] ?? '') ?>">
                                     <td class="text-center">
-                                        <input type="checkbox" class="check-kontak" value="<?= (int) $k['id'] ?>">
+                                        <input type="checkbox" class="check-kontak" value="<?= (int) $k['id_perusahaan'] ?>">
                                     </td>
                                     <td><?= esc($k['nama'] ?? '-') ?></td>
                                     <td><?= esc($k['nama_perusahaan'] ?? '-') ?></td>
@@ -1444,7 +1444,7 @@ function contohPenerima() {
 }
 
 function renderPreview() {
-    const t = TEMPLATES.find(x => x.id === Number($('template_email_id').value));
+    const t = TEMPLATES.find(x => x.id_template_email === Number($('template_email_id').value));
     const emptyEl = $('previewEmpty');
     const bodyEl  = $('previewBody');
 
@@ -1520,10 +1520,10 @@ function isiTemplate(kategoriId, pilihId) {
         sel.innerHTML = '<option value="">-- Pilih Template --</option>';
         list.forEach(t => {
             const o = document.createElement('option');
-            o.value = t.id;
+            o.value = t.id_template_email;
             const pdf = getPdfInfo(t);
             o.textContent = t.nama + (pdf.url ? (pdf.tipe === 'link' ? ' 🔗' : ' 📎') : '');
-            if (t.id === pilihId) o.selected = true;
+            if (t.id_template_email === pilihId) o.selected = true;
             sel.appendChild(o);
         });
         sel.disabled = false;
@@ -1537,7 +1537,7 @@ $('kategori_id').addEventListener('change', function () {
 });
 
 $('template_email_id').addEventListener('change', function () {
-    const t = TEMPLATES.find(x => x.id === Number(this.value));
+    const t = TEMPLATES.find(x => x.id_template_email === Number(this.value));
     $('subjek_email').value = t ? t.subjek : '';
     renderPreview();
     if (t) $('boxPreview').classList.remove('collapsed');
@@ -2748,7 +2748,7 @@ document.querySelectorAll('.kc-preset-acak').forEach(b => b.addEventListener('cl
 let sedangSimpan = false;
 
 function ringkasanKonfirmasi() {
-    const t    = TEMPLATES.find(x => x.id === Number($('template_email_id').value));
+    const t    = TEMPLATES.find(x => x.id_template_email === Number($('template_email_id').value));
     const m    = modeDipilih();
     const mi   = MODE_INFO[m];
     const inp  = document.querySelector('input[name="nama_kampanye"]');
@@ -2860,7 +2860,7 @@ window.addEventListener('pageshow', function (ev) {
 (function init() {
     let kat = $('kategori_id').value;
     if (OLD_TEMPLATE) {
-        const t = TEMPLATES.find(x => x.id === OLD_TEMPLATE);
+        const t = TEMPLATES.find(x => x.id_template_email === OLD_TEMPLATE);
         if (t) { kat = String(t.kategori_id); $('kategori_id').value = kat; }
     }
     isiTemplate(kat, OLD_TEMPLATE);

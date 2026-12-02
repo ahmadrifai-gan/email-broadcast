@@ -40,8 +40,8 @@
             <select id="fKontak" class="form-control input-sm">
                 <option value="0">Semua perusahaan</option>
                 <?php foreach ($opsi as $k): ?>
-                    <option value="<?= (int) $k['id'] ?>" <?= (int) $kontakId === (int) $k['id'] ? 'selected' : '' ?>>
-                        <?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id'] ?>
+                    <option value="<?= (int) $k['id_perusahaan'] ?>" <?= (int) $kontakId === (int) $k['id_perusahaan'] ? 'selected' : '' ?>>
+                        <?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id_perusahaan'] ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -85,7 +85,7 @@
                         <label>Perusahaan</label>
                         <select id="mKontak" class="form-control">
                             <?php foreach ($opsi as $k): ?>
-                                <option value="<?= (int) $k['id'] ?>"><?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id'] ?></option>
+                                <option value="<?= (int) $k['id_perusahaan'] ?>"><?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id_perusahaan'] ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -125,7 +125,7 @@
                         <label>Perusahaan</label>
                         <select id="edit_mKontak" class="form-control" disabled>
                             <?php foreach ($opsi as $k): ?>
-                                <option value="<?= (int) $k['id'] ?>"><?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id'] ?></option>
+                                <option value="<?= (int) $k['id_perusahaan'] ?>"><?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id_perusahaan'] ?></option>
                             <?php endforeach; ?>
                         </select>
                         <p class="help-block">Perusahaan tidak bisa diganti saat mengubah data.</p>
@@ -221,7 +221,7 @@ const dt = $('#tbl').DataTable({
 async function load() {
     try {
         const id   = Number($('#fKontak').val() || 0);
-        const rows = await api('/data' + (id > 0 ? '?kontak_id=' + id : ''));
+        const rows = await api('/data' + (id > 0 ? '?id_perusahaan=' + id : ''));
         dt.clear().rows.add(rows).draw(false);
         $('#cnt').text(rows.length.toLocaleString('id-ID'));
     } catch (e) {
@@ -242,7 +242,7 @@ $('#btnTambah').on('click', function () {
 
 $('#btnSimpanTambah').on('click', async function () {
     const body = {
-        kontak_id: Number($('#mKontak').val() || 0),
+        id_perusahaan: Number($('#mKontak').val() || 0),
         url: $('#fUrl').val(),
         label: $('#fLabel').val(),
         is_primary: $('#fPrimary').is(':checked') ? 1 : 0
@@ -264,11 +264,11 @@ $('#btnSimpanTambah').on('click', async function () {
 $(document).on('click', '.btn-aksi[data-act="edit"]', function () {
     const row = dt.row($(this).closest('tr')).data();
     if (!row) return;
-    $('#edit_mKontak').val(String(row.kontak_id));
+    $('#edit_mKontak').val(String(row.id_perusahaan));
     $('#edit_url').val(row.url || '');
     $('#edit_label').val(row.label || '');
     $('#edit_primary').prop('checked', Number(row.is_primary) === 1);
-    $('#editForm').data('id', row.id);
+    $('#editForm').data('id', row.id_website);
     $('#editModal').modal('show');
     setTimeout(() => $('#edit_url').trigger('focus'), 300);
 });
@@ -320,7 +320,7 @@ $('#tbl').on('click', '.btn-aksi[data-act="hapus"]', async function () {
     if (!ok.isConfirmed) return;
 
     try {
-        await api('/hapus/' + row.id, {});
+        await api('/hapus/' + row.id_website, {});
         Toast.fire({ icon: 'success', title: 'Data dihapus' });
         await load();
     } catch (e) {

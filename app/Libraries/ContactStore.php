@@ -8,9 +8,9 @@ use CodeIgniter\Database\BaseConnection;
  * Menyimpan SEMUA email / no HP / website hasil pencarian milik satu kontak
  * (one-to-many) dan mencatat last_check.
  *
- *   kontak_email        (1) ──< kontak_email_hasil   (email, banyak)
- *                       (1) ──< kontak_telepon       (no HP, banyak)
- *                       (1) ──< kontak_website       (website, banyak)
+ *   tb_perusahaan       (1) ──< tb_email_perusahaan    (email, banyak)
+ *                       (1) ──< tb_kontak_perusahaan   (no HP, banyak)
+ *                       (1) ──< tb_website_perusahaan  (website, banyak)
  */
 class ContactStore
 {
@@ -32,13 +32,13 @@ class ContactStore
     {
         $now = $now ?? date('Y-m-d H:i:s');
         try {
-            $db->table('kontak_email')->where('id', $kontakId)->update(['last_check' => $now]);
+            $db->table('tb_perusahaan')->where('id_perusahaan', $kontakId)->update(['last_check' => $now]);
         } catch (\Throwable $e) {
         }
     }
 
     /* ------------------------------------------------------------------
-       EMAIL  (tabel kontak_email_hasil)
+       EMAIL  (tabel tb_email_perusahaan)
        ------------------------------------------------------------------ */
 
     /**
@@ -53,7 +53,7 @@ class ContactStore
     {
         $list  = [];
         $seen  = [];
-        $table = $db->table('kontak_email_hasil');
+        $table = $db->table('tb_email_perusahaan');
 
         foreach ($pairs as $pair) {
             [$email, $label] = is_array($pair) ? $pair + [1 => ''] : [$pair, ''];
@@ -65,7 +65,7 @@ class ContactStore
             $label        = trim((string) $label);
 
             $db->query(
-                'INSERT INTO kontak_email_hasil (kontak_id, email, label, sumber_url, dipakai, last_check, created_at, updated_at)
+                'INSERT INTO tb_email_perusahaan (id_perusahaan, email, label, sumber_url, dipakai, last_check, created_at, updated_at)
                  VALUES (?, ?, ?, ?, 0, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE label = VALUES(label), sumber_url = VALUES(sumber_url), last_check = VALUES(last_check), updated_at = VALUES(updated_at)',
                 [$kontakId, $email, $label !== '' ? mb_substr($label, 0, 255) : null, $sourceUrl !== '' ? mb_substr($sourceUrl, 0, 500) : null, $now, $now, $now]
@@ -74,10 +74,10 @@ class ContactStore
         }
 
         // Buang email lama yang sudah tidak ada di website & belum dipakai
-        $old = $table->select('id, email')->where('kontak_id', $kontakId)->where('dipakai', 0)->get()->getResultArray();
+        $old = $table->select('id_email, email')->where('id_perusahaan', $kontakId)->where('dipakai', 0)->get()->getResultArray();
         foreach ($old as $o) {
             if (! isset($seen[strtolower((string) $o['email'])])) {
-                $db->table('kontak_email_hasil')->where('id', (int) $o['id'])->delete();
+                $db->table('tb_email_perusahaan')->where('id_email', (int) $o['id_email'])->delete();
             }
         }
 
@@ -85,7 +85,7 @@ class ContactStore
     }
 
     /* ------------------------------------------------------------------
-       NO HP  (tabel kontak_telepon)
+       NO HP  (tabel tb_kontak_perusahaan)
        ------------------------------------------------------------------ */
 
     /**
@@ -132,24 +132,24 @@ class ContactStore
             $seen[$n[1]] = true;
 
             $db->query(
-                'INSERT INTO kontak_telepon (kontak_id, nomor, nomor_normal, label, sumber_url, dipakai, last_check, created_at, updated_at)
+                'INSERT INTO tb_kontak_perusahaan (id_perusahaan, nomor, nomor_normal, label, sumber_url, dipakai, last_check, created_at, updated_at)
                  VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE label = COALESCE(VALUES(label), label), sumber_url = VALUES(sumber_url), last_check = VALUES(last_check), updated_at = VALUES(updated_at)',
                 [$kontakId, $n[0], $n[1], trim((string) $label) !== '' ? mb_substr(trim((string) $label), 0, 100) : null, $sourceUrl !== '' ? mb_substr($sourceUrl, 0, 500) : null, $now, $now, $now]
             );
         }
 
-        $old = $db->table('kontak_telepon')->select('id, nomor_normal')->where('kontak_id', $kontakId)->where('dipakai', 0)->get()->getResultArray();
+        $old = $db->table('tb_kontak_perusahaan')->select('id_kontak, nomor_normal')->where('id_perusahaan', $kontakId)->where('dipakai', 0)->get()->getResultArray();
         foreach ($old as $o) {
             if (! isset($seen[$o['nomor_normal']])) {
-                $db->table('kontak_telepon')->where('id', (int) $o['id'])->delete();
+                $db->table('tb_kontak_perusahaan')->where('id_kontak', (int) $o['id_kontak'])->delete();
             }
         }
         return count($seen);
     }
 
     /* ------------------------------------------------------------------
-       WEBSITE  (tabel kontak_website)
+       WEBSITE  (tabel tb_website_perusahaan)
        ------------------------------------------------------------------ */
 
     public static function hostOf(string $url): string
@@ -184,7 +184,7 @@ class ContactStore
             $seen[$host] = true;
 
             $db->query(
-                'INSERT INTO kontak_website (kontak_id, url, host, is_primary, last_check, created_at, updated_at)
+                'INSERT INTO tb_website_perusahaan (id_perusahaan, url, host, is_primary, last_check, created_at, updated_at)
                  VALUES (?, ?, ?, ?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE url = VALUES(url), is_primary = GREATEST(is_primary, VALUES(is_primary)), last_check = VALUES(last_check), updated_at = VALUES(updated_at)',
                 [$kontakId, mb_substr($url, 0, 500), $host, $primary, $now, $now, $now]

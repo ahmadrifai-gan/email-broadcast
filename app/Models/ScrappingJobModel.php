@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class ScrappingJobModel extends Model
 {
     protected $table            = 'scrapping_jobs';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_job'; // DIUBAH: sebelumnya 'id', di DB nama kolomnya 'id_job'
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
@@ -53,8 +53,8 @@ class ScrappingJobModel extends Model
      */
     public function getRecentJobs(int $limit = 50): array
     {
-        return $this->select('id, job_code, source_type, source_input, source_slug, detected_category, status, total_rows, progress_percent, excel_filename, excel_path, log_message, created_at, updated_at')
-            ->orderBy('id', 'DESC')
+        return $this->select('id_job, job_code, source_type, source_input, source_slug, detected_category, status, total_rows, progress_percent, excel_filename, excel_path, log_message, created_at, updated_at') // DIUBAH: 'id' menjadi 'id_job'
+            ->orderBy('id_job', 'DESC') // DIUBAH: 'id' menjadi 'id_job'
             ->findAll($limit);
     }
 
@@ -63,7 +63,7 @@ class ScrappingJobModel extends Model
      */
     public function getJobDecoded(int $id): ?array
     {
-        $job = $this->find($id);
+        $job = $this->find($id); // find() otomatis memakai $primaryKey ('id_job'), tidak perlu diubah
         if (!$job) {
             return null;
         }

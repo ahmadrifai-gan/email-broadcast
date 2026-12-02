@@ -5,19 +5,19 @@ namespace App\Models;
 use CodeIgniter\Model;
 
 /**
- * Tabel EMAIL milik kontak (one-to-many): kontak_email_hasil.
- * Satu perusahaan (kontak_email) bisa punya banyak email.
+ * Tabel EMAIL milik perusahaan (one-to-many): tb_email_perusahaan.
+ * Satu perusahaan (tb_perusahaan) bisa punya banyak email.
  *
  * Kesalahan validasi dilempar sebagai \InvalidArgumentException
  * (pesannya aman ditampilkan ke pengguna).
  */
 class DataEmailModel extends Model
 {
-    protected $table         = 'kontak_email_hasil';
-    protected $primaryKey    = 'id';
+    protected $table         = 'tb_email_perusahaan';
+    protected $primaryKey    = 'id_email';
     protected $returnType    = 'array';
     protected $useTimestamps = true;          // created_at & updated_at
-    protected $allowedFields = ['kontak_id', 'email', 'label', 'sumber_url', 'dipakai', 'last_check'];
+    protected $allowedFields = ['id_perusahaan', 'email', 'label', 'sumber_url', 'dipakai', 'last_check'];
 
     private const LIMIT = 5000;
 
@@ -26,26 +26,26 @@ class DataEmailModel extends Model
     /** Semua email beserta nama perusahaannya (opsional hanya milik satu kontak). */
     public function daftar(int $kontakId = 0): array
     {
-        $b = $this->db->table('kontak_email_hasil t')
-            ->select('t.*, k.nama AS nama_kontak, k.nama_perusahaan')
-            ->join('kontak_email k', 'k.id = t.kontak_id');
+        $b = $this->db->table('tb_email_perusahaan t')
+            ->select('t.*, t.id_email, k.nama AS nama_kontak, k.nama_perusahaan')
+            ->join('tb_perusahaan k', 'k.id_perusahaan = t.id_perusahaan');
         if ($kontakId > 0) {
-            $b->where('t.kontak_id', $kontakId);
+            $b->where('t.id_perusahaan', $kontakId);
         }
-        return $b->orderBy('t.id', 'DESC')->limit(self::LIMIT)->get()->getResultArray();
+        return $b->orderBy('t.id_email', 'DESC')->limit(self::LIMIT)->get()->getResultArray();
     }
 
     /* --------------------------- CREATE --------------------------- */
 
     public function tambah(array $in): array
     {
-        $kontakId = (int) ($in['kontak_id'] ?? 0);
+        $kontakId = (int) ($in['id_perusahaan'] ?? $in['kontak_id'] ?? 0);
         $this->pastikanKontak($kontakId);
 
         $data = $this->bersihkan($in);
         $this->pastikanUnik($kontakId, $data['email'], 0);
 
-        $data['kontak_id'] = $kontakId;
+        $data['id_perusahaan'] = $kontakId;
         $data['dipakai']   = 0;
 
         $id = $this->insert($data, true);
@@ -65,7 +65,7 @@ class DataEmailModel extends Model
         }
 
         $data = $this->bersihkan($in);
-        $this->pastikanUnik((int) $row['kontak_id'], $data['email'], $id);
+        $this->pastikanUnik((int) $row['id_perusahaan'], $data['email'], $id);
 
         // email diganti -> dianggap belum pernah dipakai
         if (strtolower((string) $row['email']) !== $data['email']) {
@@ -104,16 +104,16 @@ class DataEmailModel extends Model
 
     private function pastikanKontak(int $kontakId): void
     {
-        if ($kontakId <= 0 || $this->db->table('kontak_email')->where('id', $kontakId)->countAllResults() < 1) {
+        if ($kontakId <= 0 || $this->db->table('tb_perusahaan')->where('id_perusahaan', $kontakId)->countAllResults() < 1) {
             throw new \InvalidArgumentException('Perusahaan belum dipilih atau tidak ditemukan');
         }
     }
 
     private function pastikanUnik(int $kontakId, string $email, int $exceptId): void
     {
-        $b = $this->db->table('kontak_email_hasil')->where('kontak_id', $kontakId)->where('email', $email);
+        $b = $this->db->table('tb_email_perusahaan')->where('id_perusahaan', $kontakId)->where('email', $email);
         if ($exceptId > 0) {
-            $b->where('id !=', $exceptId);
+            $b->where('id_email !=', $exceptId);
         }
         if ($b->countAllResults() > 0) {
             throw new \InvalidArgumentException('Email ini sudah ada di perusahaan tersebut');

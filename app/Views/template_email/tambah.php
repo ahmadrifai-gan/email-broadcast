@@ -174,7 +174,7 @@
 
                     <div class="form-group"><label>Nama Template <span class="text-danger">*</span></label><input type="text" name="nama_template" class="form-control" value="<?= old('nama_template') ?>" placeholder="Masukkan nama template" maxlength="150" required></div>
                     <div class="form-group"><label>Kategori Template <span class="text-danger">*</span></label><select name="kategori_template_id" class="form-control" required>
-                            <option value="">-- Pilih Kategori --</option><?php foreach ($kategori as $k) : ?><option value="<?= $k['id'] ?>" <?= old('kategori_template_id') == $k['id'] ? 'selected' : '' ?>><?= esc($k['nama_kategori']) ?></option><?php endforeach; ?>
+                            <option value="">-- Pilih Kategori --</option><?php foreach ($kategori as $k) : ?><option value="<?= $k['id_kategori_template_email'] ?>" <?= old('kategori_template_id') == $k['id_kategori_template_email'] ? 'selected' : '' ?>><?= esc($k['nama_kategori']) ?></option><?php endforeach; ?>
                         </select></div>
                     <div class="form-group"><label>Subjek Email <span class="text-danger">*</span></label><input type="text" name="subjek_email" class="form-control" value="<?= old('subjek_email') ?>" placeholder="Masukkan subjek email" maxlength="255" required></div>
 

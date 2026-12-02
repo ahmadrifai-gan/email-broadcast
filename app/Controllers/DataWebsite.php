@@ -9,7 +9,7 @@ use CodeIgniter\Controller;
 /**
  * CRUD Website milik kontak/perusahaan.
  *   GET  data-kontak/website                 halaman (?kontak=ID untuk menyaring satu perusahaan)
- *   GET  data-kontak/website/data            daftar data JSON (?kontak_id=ID)
+ *   GET  data-kontak/website/data            daftar data JSON (?id_perusahaan=ID)
  *   POST data-kontak/website/simpan          tambah
  *   POST data-kontak/website/perbarui/(:num) ubah
  *   POST data-kontak/website/hapus/(:num)    hapus
@@ -36,7 +36,7 @@ class DataWebsite extends Controller
     public function data()
     {
         try {
-            return $this->response->setJSON($this->model->daftar((int) $this->request->getGet('kontak_id')));
+            return $this->response->setJSON($this->model->daftar((int) ($this->request->getGet('id_perusahaan') ?? $this->request->getGet('kontak_id'))));
         } catch (\Throwable $e) {
             return $this->gagal($e, 500);
         }

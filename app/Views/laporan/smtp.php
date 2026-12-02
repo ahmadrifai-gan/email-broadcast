@@ -179,7 +179,7 @@
             <select name="smtp_id" id="smtp_id" class="form-control input-sm" onchange="this.form.submit()">
                 <option value="0" <?= $pilihId === 0 ? 'selected' : '' ?>>Semua SMTP</option>
                 <?php foreach ($daftarSmtp as $s): ?>
-                    <option value="<?= $s['id'] ?>" <?= $pilihId === $s['id'] ? 'selected' : '' ?>>
+                    <option value="<?= $s['id_smtp_setting'] ?>" <?= $pilihId === $s['id_smtp_setting'] ? 'selected' : '' ?>>
                         <?= esc($s['nama']) ?> (<?= esc($s['from_email']) ?>)<?= $s['aktif'] ? ' - aktif' : '' ?>
                     </option>
                 <?php endforeach; ?>

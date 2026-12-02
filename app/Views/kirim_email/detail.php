@@ -33,7 +33,7 @@
 
     // pengiriman (putaran) -> nomor urut, dan daftar akun tiap pengiriman
     $noPutaran = [];
-    foreach ($jadwal as $jd) { $noPutaran[(int) $jd['id']] = (int) $jd['putaran_ke']; }
+    foreach ($jadwal as $jd) { $noPutaran[(int) $jd['id_jadwal_kampanye']] = (int) $jd['putaran_ke']; }
     $akunPutaran = [];
     foreach ($penerima as $pn) {
         $akunPutaran[(int) ($pn['jadwal_kampanye_id'] ?? 0)][] = $pn['nama_penerima'] ?: $pn['alamat_email_penerima'];
@@ -191,7 +191,7 @@
                     <?php endif; ?>
 
                     <?php if (in_array($status, ['terjadwal', 'sedang_dikirim'], true)): ?>
-                        <form action="<?= base_url('kirim-email/jeda/' . $kampanye['id']) ?>" method="post" style="display:inline;"
+                        <form action="<?= base_url('kirim-email/jeda/' . $kampanye['id_kampanye_email']) ?>" method="post" style="display:inline;"
                               data-swal-konfirmasi data-ikon="question"
                               data-judul="Jeda kampanye?"
                               data-teks="Pengiriman dihentikan sementara dan bisa dilanjutkan kapan saja."
@@ -201,13 +201,13 @@
                         </form>
                     <?php endif; ?>
                     <?php if ($status === 'dijeda'): ?>
-                        <form action="<?= base_url('kirim-email/lanjut/' . $kampanye['id']) ?>" method="post" style="display:inline;">
+                        <form action="<?= base_url('kirim-email/lanjut/' . $kampanye['id_kampanye_email']) ?>" method="post" style="display:inline;">
                             <?= csrf_field() ?>
                             <button type="submit" class="btn btn-success"><i class="fa fa-play"></i> Lanjutkan</button>
                         </form>
                     <?php endif; ?>
                     <?php if (in_array($status, ['terjadwal', 'sedang_dikirim', 'dijeda'], true)): ?>
-                        <form action="<?= base_url('kirim-email/batal/' . $kampanye['id']) ?>" method="post" style="display:inline;"
+                        <form action="<?= base_url('kirim-email/batal/' . $kampanye['id_kampanye_email']) ?>" method="post" style="display:inline;"
                               data-swal-konfirmasi data-ikon="warning" data-bahaya="1"
                               data-judul="Batalkan kampanye?"
                               data-nama="<?= esc($kampanye['nama_kampanye'], 'attr') ?>"
@@ -252,7 +252,7 @@
                         <td><strong><?= (int) $j['putaran_ke'] ?></strong></td>
                         <td><?= esc($j['waktu_kirim']) ?></td>
                         <td><span class="label <?= $lblRound[$j['status']] ?? 'label-default' ?>"><?= esc($j['status']) ?></span></td>
-                        <?php $lst = $akunPutaran[(int) $j['id']] ?? []; ?>
+                        <?php $lst = $akunPutaran[(int) $j['id_jadwal_kampanye']] ?? []; ?>
                         <td class="text-center"><strong><?= (int) $j['jumlah_penerima'] ?></strong></td>
                         <td class="small" title="<?= esc(implode(', ', $lst)) ?>">
                             <?= esc(implode(', ', array_slice($lst, 0, 3))) ?><?= count($lst) > 3 ? ' <span class="text-muted">+' . (count($lst) - 3) . ' lainnya</span>' : '' ?>
@@ -301,7 +301,7 @@
                         <td class="small text-muted"><?= esc(mb_substr($p['pesan_kesalahan'] ?? '-', 0, 100)) ?></td>
                         <td>
                             <?php if ($p['status_pengiriman'] === 'gagal' && $status === 'selesai'): ?>
-                                <form action="<?= base_url('kirim-email/kirim-ulang/' . $p['id']) ?>" method="post" style="display:inline;"
+                                <form action="<?= base_url('kirim-email/kirim-ulang/' . $p['id_penerima_kampanye']) ?>" method="post" style="display:inline;"
                                       data-swal-konfirmasi data-ikon="question"
                                       data-judul="Kirim ulang email?"
                                       data-nama="<?= esc($p['alamat_email_penerima'] ?? '', 'attr') ?>"
@@ -336,9 +336,9 @@
 
 function mulai() {
     AppSwal.flash(<?= json_encode($flashSwal, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>);
-    const URL_PROSES  = '<?= base_url('kirim-email/proses/' . $kampanye['id']) ?>';
+    const URL_PROSES  = '<?= base_url('kirim-email/proses/' . $kampanye['id_kampanye_email']) ?>';
     const URL_JADWAL  = '<?= base_url('kirim-email/proses-terjadwal') ?>';
-    const ID          = <?= (int) $kampanye['id'] ?>;
+    const ID          = <?= (int) $kampanye['id_kampanye_email'] ?>;
     const TOTAL       = <?= $total ?>;
     const STATUS_AWAL = '<?= esc($status, 'js') ?>';
     const AUTO        = <?= $auto ? 'true' : 'false' ?>;

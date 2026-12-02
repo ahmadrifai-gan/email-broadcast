@@ -113,7 +113,7 @@ class EmailSender
 
             if ($sent) {
                 $idPesan = 'MSG-' . date('YmdHis')
-                    . '-' . ($penerima['id'] ?? '0')
+                    . '-' . ($penerima['id_penerima_kampanye'] ?? '0')
                     . '-' . bin2hex(random_bytes(4));
 
                 log_message('info', '[EmailSender] OK → ' . $data['email'] . $pdfNote);

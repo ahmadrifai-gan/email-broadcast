@@ -6,8 +6,8 @@ use CodeIgniter\Model;
 
 class PerusahaanModel extends Model
 {
-    protected $table = 'kontak_email';
-    protected $primaryKey = 'id';
+    protected $table = 'tb_perusahaan';
+    protected $primaryKey = 'id_perusahaan';
     protected $useAutoIncrement = true;
     protected $returnType = 'array';
     protected $useSoftDeletes = false;
@@ -41,6 +41,10 @@ class PerusahaanModel extends Model
         'website_status',
         'website_checked_at',
         'unique_hash',
+        'job_id',
+        'alamat_lemgkap',
+        'media_sosial',
+        'kantor_pusat',
     ];
 
     // Dates
@@ -71,7 +75,7 @@ class PerusahaanModel extends Model
             'gagal' => 0,
             'manual_edit' => 0,
             'tanpa_produk' => 0,        // BARU
-            'sumber_tidak_ada' => 0,    
+            'sumber_tidak_ada' => 0,
             'total_dianalisis' => 0,
             'total_produk' => 0,
         ];
@@ -130,7 +134,7 @@ class PerusahaanModel extends Model
     {
         $builder = $this->applyFilter($this->builder(), $filter);
 
-        return $builder->orderBy('id', 'ASC')
+        return $builder->orderBy('id_perusahaan', 'ASC')
             ->limit($limit, $offset)
             ->get()
             ->getResultArray();
@@ -145,4 +149,89 @@ class PerusahaanModel extends Model
 
         return $builder->countAllResults();
     }
+
+    // Tambahkan 'job_id' ke $allowedFields JIKA kolomnya ada di tabel (lihat catatan di bawah)
+
+    /**
+     * Cari nilai pertama dari beberapa kemungkinan nama kolom (case & simbol diabaikan)
+     */
+    private static function pick(array $row, array $aliases): string
+    {
+        $norm = [];
+        foreach ($row as $k => $v) {
+            $norm[strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string) $k))] = $v;
+        }
+        foreach ($aliases as $alias) {
+            $key = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $alias));
+            if (isset($norm[$key])) {
+                $val = trim((string) (is_array($norm[$key]) ? json_encode($norm[$key]) : $norm[$key]));
+                if ($val !== '' && $val !== '-') {
+                    return $val;
+                }
+            }
+        }
+        return '';
+    }
+
+    public static function mapCanonicalRowToCompanyRecord(array $row, int $jobId = 0, array $jobMeta = []): ?array
+    {
+        $nama = self::pick($row, ['Nama Usaha / Entitas', 'Nama Usaha / Toko', 'Nama Perusahaan', 'Nama', 'Judul']);
+        if ($nama === '') {
+            return null; // tanpa nama = bukan entitas valid
+        }
+
+        $email = self::pick($row, ['Email']);
+        $hp = preg_replace('/[^0-9+]/', '', self::pick($row, ['No. Telepon / WhatsApp', 'No. Telepon', 'WhatsApp', 'Telepon', 'No HP']));
+        $website = self::pick($row, ['Website', 'Situs', 'URL']);
+        $alamat = self::pick($row, ['Alamat Lengkap', 'Alamat / Lokasi', 'Alamat']);
+
+        return [
+            'job_id' => $jobId > 0 ? $jobId : null,
+            'nama_perusahaan' => $nama,
+            'nama' => $nama,
+            'email' => $email,
+            'no_hp' => $hp,
+            'website' => $website,
+            'alamat' => $alamat,
+            'kota_kabupaten' => self::pick($row, ['Kota', 'Kabupaten', 'Wilayah', 'Daerah']),
+            'provinsi' => self::pick($row, ['Provinsi']),
+            'main_categories' => self::pick($row, ['Kategori', 'Kategori Utama']),
+            'sumber_data' => mb_substr((string) (($jobMeta['sumber_referensi'] ?? '') ?: ($jobMeta['source_input'] ?? '')), 0, 150),
+            'status_analisis' => 'belum_dianalisis',
+            // hash untuk cegah duplikat antar-job
+            'unique_hash' => md5(mb_strtolower($nama . '|' . $alamat . '|' . $hp . '|' . $website)),
+            'alamat_lemgkap' => $alamat,
+            'media_sosial' => self::pick($row, ['Media Sosial', 'Sosial Media', 'Social Media', 'Instagram', 'Facebook']),
+            'kantor_pusat' => self::pick($row, ['Kantor Pusat', 'Alamat Kantor Pusat']),
+        ];
+    }
+
+    public function bulkInsertFromExtractedRows(int $jobId, array $rows, array $jobMeta = []): int
+    {
+        $records = [];
+        foreach ($rows as $row) {
+            $rec = self::mapCanonicalRowToCompanyRecord($row, $jobId, $jobMeta);
+            if ($rec === null) {
+                continue;
+            }
+            // dedup di dalam batch
+            $records[$rec['unique_hash']] = $rec;
+        }
+        if (empty($records)) {
+            return 0;
+        }
+
+        $now = date('Y-m-d H:i:s');
+        foreach ($records as &$r) {
+            $r['created_at'] = $now;
+            $r['updated_at'] = $now;
+        }
+        unset($r);
+
+        // insertBatch lewat builder, bypass allowedFields; abaikan duplikat unique_hash
+        $this->builder()->ignore(true)->insertBatch(array_values($records));
+
+        return count($records);
+    }
+
 }

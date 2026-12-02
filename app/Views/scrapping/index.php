@@ -1,15 +1,34 @@
 
 <?= $this->extend('layouts/main') ?>
 
-<?= $this->section('page_title') ?>Kontak<?= $this->endSection() ?>
+<?= $this->section('page_title') ?>Scraping Data<?= $this->endSection() ?>
+<?= $this->section('page_subtitle') ?>Ekstraksi website &amp; PDF ke Excel<?= $this->endSection() ?>
 
 <?= $this->section('breadcrumb') ?>
 <li><a href="<?= site_url('/') ?>"><i class="fa fa-dashboard"></i> Home</a></li>
-<li class="active">Kontak</li>
+<li class="active">Scraping Data</li>
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
 <style>
+    .content-wrapper > .content {
+        --surface: #ffffff;
+        --border: #e8edf4;
+        --border-solid: #dfe5ee;
+        --radius-sm: 10px;
+        --radius-md: 16px;
+        --radius-lg: 20px;
+        --shadow-sm: 0 8px 24px rgba(31, 41, 55, .06);
+        --shadow-lg: 0 24px 70px rgba(15, 23, 42, .22);
+        --primary: #4169d8;
+        --emerald: #059669;
+        --warning: #d97706;
+        --text-main: #192338;
+        --text-muted: #68758a;
+        --text-sub: #94a0b2;
+        --transition: all .2s ease;
+    }
+
     .dashboard-grid {
         display: grid;
         grid-template-columns: 1fr;
@@ -1089,6 +1108,379 @@
         width: 24px;
         height: 24px;
     }
+
+    .content-wrapper .content-header h1 {
+        color: #172033;
+        font-weight: 700;
+        letter-spacing: -.02em;
+    }
+
+    .content-wrapper .content-header h1 small {
+        color: #7b8798;
+    }
+
+    .dashboard-grid {
+        max-width: 1440px;
+        margin: 0 auto;
+        gap: 1.25rem;
+        font-family: "Source Sans Pro", "Segoe UI", sans-serif;
+    }
+
+    .dashboard-grid > .card {
+        border: 1px solid #e8edf4;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, .96);
+        box-shadow: 0 10px 30px rgba(31, 41, 55, .055);
+        transition: box-shadow .22s ease, transform .22s ease;
+    }
+
+    .dashboard-grid > .card:first-child {
+        background:
+            radial-gradient(ellipse at 95% 0%, rgba(87, 118, 226, .075), transparent 34%),
+            #fff;
+    }
+
+    .dashboard-grid > .card:hover {
+        box-shadow: 0 15px 38px rgba(31, 41, 55, .085);
+    }
+
+    .card-body {
+        padding: 1.8rem;
+    }
+
+    .hero-intro {
+        max-width: 780px;
+        margin-bottom: 1.7rem;
+    }
+
+    .hero-badge {
+        background: linear-gradient(135deg, #eef3ff, #f3f0ff);
+        border: 1px solid #e0e7ff;
+        color: #4a5fc3;
+        padding: .38rem .9rem;
+        font-size: 11px;
+    }
+
+    .hero-title {
+        max-width: 720px;
+        margin-left: auto;
+        margin-right: auto;
+        font-size: clamp(23px, 2.4vw, 30px);
+        line-height: 1.2;
+        letter-spacing: -.04em;
+        color: #172033;
+    }
+
+    .hero-subtitle {
+        max-width: 690px;
+        margin: 0 auto;
+        font-size: 14px;
+        color: #6b778b;
+        line-height: 1.65;
+    }
+
+    .bento-steps-grid {
+        gap: .85rem;
+        margin-bottom: 1.7rem;
+    }
+
+    .bento-step-card {
+        min-height: 92px;
+        background: #fbfcfe;
+        border-color: #edf0f5;
+        border-radius: 15px;
+        padding: 1rem;
+        gap: .75rem;
+    }
+
+    .bento-step-card:hover {
+        transform: translateY(-2px);
+        border-color: #dbe4ff;
+        box-shadow: 0 9px 22px rgba(53, 78, 145, .08);
+    }
+
+    .bento-step-num {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: #eaf0ff;
+    }
+
+    .bento-step-info h3 {
+        color: #29364d;
+        font-size: 13px;
+        margin-top: .05rem;
+    }
+
+    .bento-step-info p {
+        margin-bottom: 0;
+        color: #778398;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .api-key-box {
+        border: 1px solid #f3dfb2;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fffaf0, #fff);
+        padding: 1rem 1.15rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .workspace-top-row {
+        margin-bottom: 1rem;
+    }
+
+    .nav-tabs {
+        background: #f1f3f8;
+        padding: 5px;
+        border-radius: 13px;
+        gap: 4px;
+    }
+
+    .tab-btn {
+        padding: .62rem 1rem;
+        color: #6d788d;
+        font-size: 13px;
+    }
+
+    .tab-btn.active {
+        color: #385dc7;
+        box-shadow: 0 3px 10px rgba(34, 48, 86, .09);
+    }
+
+    .command-url-input {
+        height: 58px;
+        border: 1px solid #e3e8f1;
+        border-radius: 14px;
+        background: #f9faff;
+        font-size: .94rem;
+        box-shadow: 0 2px 6px rgba(31, 41, 55, .025);
+    }
+
+    .command-url-input:focus {
+        box-shadow: 0 0 0 4px rgba(65, 105, 216, .10);
+    }
+
+    .helper-hint {
+        color: #748197;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .form-text {
+        font-size: 12px;
+    }
+
+    .card-title {
+        font-size: 16px;
+    }
+
+    .card-subtitle {
+        font-size: 12px;
+    }
+
+    .btn-analyze-main {
+        min-height: 48px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4169d8, #5b7de2);
+        font-size: 14px;
+        box-shadow: 0 8px 18px rgba(65, 105, 216, .19);
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .btn-analyze-main:hover,
+    .btn-analyze-main:focus {
+        background: linear-gradient(135deg, #345ac5, #4f70d5);
+        transform: translateY(-1px);
+        box-shadow: 0 11px 22px rgba(65, 105, 216, .24);
+    }
+
+    .dropzone {
+        border-color: #d7deeb;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #fafbff, #f7f9fd);
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+        border-color: #8299e4;
+        background: #f3f6ff;
+    }
+
+    .file-preview {
+        border-radius: 13px;
+    }
+
+    .dashboard-grid > .card:nth-child(2) .card-header {
+        padding: 1.25rem 1.6rem;
+        background: #fff;
+    }
+
+    .card-title {
+        color: #202c42;
+        font-size: 1.05rem;
+    }
+
+    .card-subtitle {
+        color: #7b8798;
+    }
+
+    .data-table {
+        font-size: .84rem;
+    }
+
+    .data-table th {
+        padding: .85rem 1rem;
+        font-size: 11px;
+        background: #f7f8fb;
+        color: #778398;
+        border-bottom-color: #edf0f5;
+        letter-spacing: .055em;
+    }
+
+    .data-table td {
+        padding: .95rem 1rem;
+        font-size: 13px;
+        border-bottom-color: #f0f2f6;
+    }
+
+    #historySearchInput {
+        font-size: 13px !important;
+    }
+
+    #emptyRow td > div:nth-child(2) {
+        font-size: 15px !important;
+    }
+
+    #emptyRow td > div:nth-child(3) {
+        font-size: 13px !important;
+        line-height: 1.55;
+    }
+
+    .source-title {
+        font-size: 13px;
+    }
+
+    .source-sub {
+        font-size: 11px;
+    }
+
+    .data-table tbody tr:hover {
+        background: #fafbff;
+    }
+
+    .source-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+    }
+
+    .source-title {
+        color: #27344a;
+    }
+
+    .excel-file-chip {
+        border-radius: 999px;
+        padding: .35rem .7rem;
+    }
+
+    .action-btn-group .btn {
+        border: 0;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(31, 41, 55, .08);
+    }
+
+    .modal-card {
+        border-radius: 20px;
+    }
+
+    .config-section-box {
+        border-color: #e8edf4;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(31, 41, 55, .035);
+    }
+
+    .field-card,
+    .filter-group-card,
+    .scope-card {
+        border-radius: 12px;
+    }
+
+    .modal-footer {
+        background: #fbfcfe;
+    }
+
+    @media (max-width: 767px) {
+        .card-body {
+            padding: 1.2rem;
+        }
+
+        .hero-title {
+            font-size: 23px;
+        }
+
+        .hero-subtitle {
+            font-size: 13px;
+        }
+
+        .workspace-top-row {
+            align-items: stretch;
+        }
+
+        .nav-tabs {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .tab-btn {
+            justify-content: center;
+        }
+
+        .workspace-top-row > div:last-child {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: .75rem;
+        }
+
+        /* Toast Notification */
+#toastContainer {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: 360px;
+}
+.toast-item {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #2563EB;
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    font-size: 0.82rem;
+    animation: toastIn 0.2s ease;
+}
+.toast-item.success { border-left-color: #10B981; }
+.toast-item.error   { border-left-color: #EF4444; }
+.toast-item.warning { border-left-color: #F59E0B; }
+.toast-item strong  { display: block; color: #0F172A; margin-bottom: 0.1rem; }
+.toast-item span    { color: #64748B; word-break: break-word; }
+@keyframes toastIn {
+    from { transform: translateX(20px); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+}
+    }
 </style>
 
 <div class="dashboard-grid">
@@ -1328,10 +1720,10 @@
                         </tr>
                     <?php else: ?>
                         <?php foreach ($jobs as $job): ?>
-                            <tr id="jobRow-<?= $job['id'] ?>">
+                            <tr id="jobRow-<?= $job['id_job'] ?>">
                                 <td>
                                     <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 600; color: var(--text-sub);">
-                                        #<?= $job['id'] ?>
+                                        #<?= $job['id_job'] ?>
                                     </span>
                                 </td>
                                 <td>
@@ -1375,7 +1767,7 @@
                                 </td>
                                 <td>
                                     <?php if (!empty($job['excel_filename'])): ?>
-                                        <a href="<?= site_url('scrapping/download/' . $job['id']) ?>" class="excel-file-chip" title="Unduh <?= esc($job['excel_filename']) ?>">
+                                        <a href="<?= site_url('scrapping/download/' . $job['id_job']) ?>" class="excel-file-chip" title="Unduh <?= esc($job['excel_filename']) ?>">
                                             <svg class="svg-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                                                 <polyline points="14 2 14 8 20 8"></polyline>
@@ -1387,7 +1779,7 @@
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <span class="badge badge-<?= $job['status'] === 'finalizing' ? 'processing' : ($job['status'] === 'analyzed' ? 'pending' : $job['status']) ?>" id="badge-status-<?= $job['id'] ?>">
+                                    <span class="badge badge-<?= $job['status'] === 'finalizing' ? 'processing' : ($job['status'] === 'analyzed' ? 'pending' : $job['status']) ?>" id="badge-status-<?= $job['id_job'] ?>">
                                         <?php if ($job['status'] === 'analyzed'): ?>
                                             Perlu Dilanjutkan
                                         <?php elseif ($job['status'] === 'finalizing'): ?>
@@ -1411,21 +1803,21 @@
                                 <td style="text-align: right; white-space: nowrap;">
                                     <div class="action-btn-group">
                                         <?php if ($job['status'] === 'analyzed' && (int) $job['total_rows'] === 0): ?>
-                                            <button type="button" class="btn btn-primary btn-sm" onclick="reopenConfigModal(<?= $job['id'] ?>)" title="Pilih Kolom &amp; Mulai Ambil Data">
+                                            <button type="button" class="btn btn-primary btn-sm" onclick="reopenConfigModal(<?= $job['id_job'] ?>)" title="Pilih Kolom &amp; Mulai Ambil Data">
                                                 <svg class="svg-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                     <polygon points="5 3 19 12 5 21 5 3"></polygon>
                                                 </svg>
                                                 <span>Lanjutkan</span>
                                             </button>
                                         <?php elseif ($job['status'] !== 'completed'): ?>
-                                            <button type="button" class="btn btn-primary btn-sm" onclick="resumeJobExtraction(<?= $job['id'] ?>)" title="Lanjutkan Pengambilan Data">
+                                            <button type="button" class="btn btn-primary btn-sm" onclick="resumeJobExtraction(<?= $job['id_job'] ?>)" title="Lanjutkan Pengambilan Data">
                                                 <svg class="svg-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                     <polygon points="5 3 19 12 5 21 5 3"></polygon>
                                                 </svg>
                                                 <span>Lanjutkan</span>
                                             </button>
                                             <?php if ((int) $job['total_rows'] > 0): ?>
-                                                <a href="<?= site_url('scrapping/detail/' . $job['id']) ?>" class="btn btn-secondary btn-sm" title="Lihat Tabel Data">
+                                                <a href="<?= site_url('scrapping/detail/' . $job['id_job']) ?>" class="btn btn-secondary btn-sm" title="Lihat Tabel Data">
                                                     <svg class="svg-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                                         <circle cx="12" cy="12" r="3"></circle>
@@ -1434,7 +1826,7 @@
                                                 </a>
                                             <?php endif; ?>
                                         <?php elseif ($job['status'] === 'completed'): ?>
-                                            <a href="<?= site_url('scrapping/detail/' . $job['id']) ?>" class="btn btn-secondary btn-sm" title="Lihat Tabel Data">
+                                            <a href="<?= site_url('scrapping/detail/' . $job['id_job']) ?>" class="btn btn-secondary btn-sm" title="Lihat Tabel Data">
                                                 <svg class="svg-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                                     <circle cx="12" cy="12" r="3"></circle>
@@ -1442,7 +1834,7 @@
                                                 <span>Lihat Data</span>
                                             </a>
                                             <?php if (!empty($job['excel_filename'])): ?>
-                                                <a href="<?= site_url('scrapping/download/' . $job['id']) ?>" class="btn btn-success btn-sm" title="Unduh File Excel (.xlsx)">
+                                                <a href="<?= site_url('scrapping/download/' . $job['id_job']) ?>" class="btn btn-success btn-sm" title="Unduh File Excel (.xlsx)">
                                                     <svg class="svg-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                                         <polyline points="7 10 12 15 17 10"></polyline>
@@ -1453,7 +1845,7 @@
                                             <?php endif; ?>
                                         <?php endif; ?>
 
-                                        <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete(<?= $job['id'] ?>)" title="Hapus Riwayat">
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete(<?= $job['id_job'] ?>)" title="Hapus Riwayat">
                                             <svg class="svg-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                 <polyline points="3 6 5 6 21 6"></polyline>
                                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -3214,5 +3606,31 @@
         };
         return String(text).replace(/[&<>"']/g, m => map[m]);
     }
+
+    function showToast(title, message, type = 'info') {
+    let container = document.getElementById('toastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastContainer';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-item ' + type;
+
+    const t = document.createElement('strong');
+    t.textContent = title || '';
+    const m = document.createElement('span');
+    m.textContent = message || '';
+    toast.appendChild(t);
+    toast.appendChild(m);
+
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+    }, 4500);
+}
 </script>
 <?= $this->endSection() ?>

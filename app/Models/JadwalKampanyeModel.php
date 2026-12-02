@@ -7,7 +7,7 @@ use CodeIgniter\Model;
 class JadwalKampanyeModel extends Model
 {
     protected $table            = 'jadwal_kampanye';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_jadwal_kampanye';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $allowedFields    = [

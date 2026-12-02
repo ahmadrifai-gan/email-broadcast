@@ -2,31 +2,31 @@
 
 namespace App\Controllers;
 
-use App\Models\DataTeleponModel;
+use App\Models\DataEmailModel;
 use App\Models\KontakModel;
 use CodeIgniter\Controller;
 
 /**
- * CRUD No HP / Telepon milik kontak/perusahaan.
- *   GET  data-kontak/telepon                 halaman (?kontak=ID untuk menyaring satu perusahaan)
- *   GET  data-kontak/telepon/data            daftar data JSON (?kontak_id=ID)
- *   POST data-kontak/telepon/simpan          tambah
- *   POST data-kontak/telepon/perbarui/(:num) ubah
- *   POST data-kontak/telepon/hapus/(:num)    hapus
+ * CRUD Email milik kontak/perusahaan.
+ *   GET  data-kontak/email                 halaman (?kontak=ID untuk menyaring satu perusahaan)
+ *   GET  data-kontak/email/data            daftar data JSON (?id_perusahaan=ID)
+ *   POST data-kontak/email/simpan          tambah
+ *   POST data-kontak/email/perbarui/(:num) ubah
+ *   POST data-kontak/email/hapus/(:num)    hapus
  */
-class DataTelepon extends Controller
+class DataEmail extends Controller
 {
-    private DataTeleponModel $model;
+    private DataEmailModel $model;
 
     public function __construct()
     {
-        $this->model = new DataTeleponModel();
+        $this->model = new DataEmailModel();
     }
 
     /** Halaman daftar + form tambah/ubah/hapus. */
     public function index()
     {
-        return view('data_kontak/telepon', [
+        return view('data_kontak/email', [
             'kontakId' => (int) $this->request->getGet('kontak'),
             'opsi'     => (new KontakModel())->opsiKontak(),
         ]);
@@ -36,7 +36,7 @@ class DataTelepon extends Controller
     public function data()
     {
         try {
-            return $this->response->setJSON($this->model->daftar((int) $this->request->getGet('kontak_id')));
+            return $this->response->setJSON($this->model->daftar((int) ($this->request->getGet('id_perusahaan') ?? $this->request->getGet('kontak_id'))));
         } catch (\Throwable $e) {
             return $this->gagal($e, 500);
         }

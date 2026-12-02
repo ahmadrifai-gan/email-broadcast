@@ -36,8 +36,8 @@
             <select id="fKontak" class="form-control input-sm">
                 <option value="0">Semua perusahaan</option>
                 <?php foreach ($opsi as $k): ?>
-                    <option value="<?= (int) $k['id'] ?>" <?= (int) $kontakId === (int) $k['id'] ? 'selected' : '' ?>>
-                        <?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id'] ?>
+                    <option value="<?= (int) $k['id_perusahaan'] ?>" <?= (int) $kontakId === (int) $k['id_perusahaan'] ? 'selected' : '' ?>>
+                        <?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id_perusahaan'] ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -70,7 +70,7 @@
                     <label for="mKontak">Perusahaan</label>
                     <select id="mKontak" class="form-control">
                         <?php foreach ($opsi as $k): ?>
-                            <option value="<?= (int) $k['id'] ?>"><?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id'] ?></option>
+                            <option value="<?= (int) $k['id_perusahaan'] ?>"><?= esc(($k['nama_perusahaan'] ?: $k['nama']) ?: '(tanpa nama)') ?> · #<?= (int) $k['id_perusahaan'] ?></option>
                         <?php endforeach; ?>
                     </select>
                     <p class="help-block" id="mKontakHint" style="display:none;">Perusahaan tidak bisa diganti saat mengubah data.</p>
@@ -159,7 +159,7 @@ const dt = $('#tbl').DataTable({
 async function load() {
     try {
         const id   = Number($('#fKontak').val() || 0);
-        const rows = await api('/data' + (id > 0 ? '?kontak_id=' + id : ''));
+        const rows = await api('/data' + (id > 0 ? '?id_perusahaan=' + id : ''));
         dt.clear().rows.add(rows).draw(false);
         $('#cnt').text(rows.length.toLocaleString('id-ID'));
     } catch (e) {
@@ -172,13 +172,13 @@ $('#fKontak').on('change', load);
 let editId = 0;   // 0 = tambah
 
 function openForm(row) {
-    editId = row ? row.id : 0;
+    editId = row ? row.id_email : 0;
     $('#mdlTitle').text((row ? 'Ubah ' : 'Tambah ') + NAMA);
     $('#mdl input[type=text], #mdl input[type=email]').val('');
     $('#fPrimary').prop('checked', false);
 
     if (row) {
-        $('#mKontak').val(String(row.kontak_id)).prop('disabled', true);
+        $('#mKontak').val(String(row.id_perusahaan)).prop('disabled', true);
         $('#mKontakHint').show();
         $('#fEmail').val(row.email || '');
         $('#fLabel').val(row.label || '');
@@ -201,7 +201,7 @@ $('#btnSimpan').on('click', async function () {
     };
     let path = '/simpan';
     if (editId) { path = '/perbarui/' + editId; }
-    else        { body.kontak_id = Number($('#mKontak').val() || 0); }
+    else        { body.id_perusahaan = Number($('#mKontak').val() || 0); }
 
     const $b = $(this).prop('disabled', true);
     try {
@@ -232,7 +232,7 @@ $('#tbl').on('click', '[data-act]', async function () {
     if (!ok.isConfirmed) return;
 
     try {
-        await api('/hapus/' + row.id, {});
+        await api('/hapus/' + row.id_email, {});
         Toast.fire({ icon: 'success', title: 'Data dihapus' });
         await load();
     } catch (e) {

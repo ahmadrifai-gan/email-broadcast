@@ -102,7 +102,7 @@ class TemplateController extends BaseController
         }
 
         $data = [
-            'id'                   => $id,
+            'id_template_email'    => $id,
             'kategori_template_id' => $this->request->getPost('kategori_template_id'),
             'nama_template'        => $this->request->getPost('nama_template'),
             'subjek_email'         => $this->request->getPost('subjek_email'),

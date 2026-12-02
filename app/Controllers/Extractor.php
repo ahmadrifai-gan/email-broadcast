@@ -108,8 +108,8 @@ class Extractor extends Controller
     {
         try {
             $rows = $this->jobs
-                ->select('id, status, model, token_limit, tokens_used, processed_count, found_count, message, started_at, created_at, updated_at, site_ids, config')
-                ->orderBy('id', 'DESC')->limit(50)->findAll();
+                ->select('id_extract_job, status, model, token_limit, tokens_used, processed_count, found_count, message, started_at, created_at, updated_at, site_ids, config')
+                ->orderBy('id_extract_job', 'DESC')->limit(50)->findAll();
 
             foreach ($rows as &$r) {
                 $ids  = json_decode((string) $r['site_ids'], true) ?: [];
@@ -159,7 +159,7 @@ class Extractor extends Controller
     private function detailBatches(array $job, bool $active): array
     {
         $rows = $this->jobs->db->table('extract_job_batches')
-            ->where('job_id', (int) $job['id'])->orderBy('batch_no', 'ASC')->get()->getResultArray();
+            ->where('job_id', (int) $job['id_extract_job'])->orderBy('batch_no', 'ASC')->get()->getResultArray();
 
         if ($rows) {
             foreach ($rows as &$b) {
@@ -193,10 +193,10 @@ class Extractor extends Controller
 
     private function detailItems(array $job): array
     {
-        $jobId = (int) $job['id'];
+        $jobId = (int) $job['id_extract_job'];
         $rows  = $this->jobs->db->table('extract_job_items i')
-            ->select('i.kontak_id AS id, i.pos, i.batch_no AS batch, i.status, i.found_count, i.tokens_used, i.model, i.note, i.emails, i.processed_at, k.nama, k.nama_perusahaan, k.kota_kabupaten, k.website, k.email AS email_kontak')
-            ->join('tb_perusahaan k', 'k.id_perusahaan = i.kontak_id', 'left')
+            ->select('i.id_perusahaan, i.pos, i.batch_no AS batch, i.status, i.found_count, i.tokens_used, i.model, i.note, i.emails, i.processed_at, k.nama, k.nama_perusahaan, k.kota_kabupaten, k.website, k.email AS email_kontak')
+            ->join('tb_perusahaan k', 'k.id_perusahaan = i.id_perusahaan', 'left')
             ->where('i.job_id', $jobId)->orderBy('i.pos', 'ASC')
             ->get()->getResultArray();
 
@@ -204,7 +204,7 @@ class Extractor extends Controller
             foreach ($rows as &$r) {
                 $list        = json_decode((string) ($r['emails'] ?? ''), true);
                 $r['emails'] = is_array($list) ? $list : [];
-                $r['id']     = (int) $r['id'];
+                $r['id_perusahaan'] = (int) $r['id_perusahaan'];
                 $r['batch']  = (int) $r['batch'];
                 $r['found_count']  = (int) $r['found_count'];
                 $r['tokens_used']  = (int) $r['tokens_used'];
@@ -219,7 +219,7 @@ class Extractor extends Controller
         $out = [];
         foreach ($this->kontak->itemsByIds($ids) as $it) {
             $out[] = [
-                'id' => (int) $it['id'], 'pos' => (int) $it['pos'], 'batch' => $map[(int) $it['pos']] ?? 1,
+                'id_perusahaan' => (int) $it['id_perusahaan'], 'pos' => (int) $it['pos'], 'batch' => $map[(int) $it['pos']] ?? 1,
                 'status' => $it['status'], 'found_count' => (int) ($it['found_count'] ?? 0), 'tokens_used' => 0,
                 'model' => null, 'note' => $it['note'] ?? '', 'emails' => [], 'processed_at' => null,
                 'nama' => $it['nama'], 'nama_perusahaan' => $it['nama_perusahaan'],
@@ -233,7 +233,7 @@ class Extractor extends Controller
     public function items()
     {
         try {
-            $job = $this->jobs->orderBy('id', 'DESC')->first();
+            $job = $this->jobs->orderBy('id_extract_job', 'DESC')->first();
             if (! $job) {
                 return $this->response->setJSON([]);
             }
@@ -317,7 +317,7 @@ class Extractor extends Controller
 
     private function latestJob(): ?array
     {
-        $job = $this->jobs->orderBy('id', 'DESC')->first();
+        $job = $this->jobs->orderBy('id_extract_job', 'DESC')->first();
         return $job ? $this->shapeJob($job) : null;
     }
 
@@ -358,7 +358,7 @@ class Extractor extends Controller
         if ($mode === 'per_batch' && $cur > 0) {
             try {
                 $b = $this->jobs->db->table('extract_job_batches')->select('tokens_used')
-                    ->where('job_id', (int) $job['id'])->where('batch_no', $cur)->get()->getRowArray();
+                    ->where('job_id', (int) $job['id_extract_job'])->where('batch_no', $cur)->get()->getRowArray();
                 $batchUsed = (int) ($b['tokens_used'] ?? 0);
             } catch (\Throwable $e) {
                 $batchUsed = 0;
@@ -634,7 +634,7 @@ class Extractor extends Controller
     public function pakai()
     {
         $json = $this->request->getJSON(true) ?: [];
-        $id   = (int) ($json['id'] ?? 0);
+        $id   = (int) ($json['id_email'] ?? 0);
         if ($id <= 0) {
             return $this->response->setStatusCode(422)->setJSON(['error' => 'ID tidak valid']);
         }

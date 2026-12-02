@@ -201,20 +201,19 @@ $routes->group('analisis-ai', function ($routes) {
 });
 
 $routes->group('scrapping', ['namespace' => 'App\Controllers'], static function ($routes) {
-    // Preflight CORS Handler for all scrapping routes
-    $routes->options('(:any)', 'Scrapping::options');
+    $routes->options('(:any)', 'ScrappingController::options'); // DIUBAH: sebelumnya Scrapping::options
 
-    $routes->get('/', 'Scrapping::index');
-    $routes->post('analyze', 'Scrapping::analyze');
-    $routes->post('init-extract/(:num)', 'Scrapping::initExtract/$1');
-    $routes->post('process-batch/(:num)', 'Scrapping::processBatch/$1');
-    $routes->post('resume/(:num)', 'Scrapping::resume/$1');
-    $routes->post('extract/(:num)', 'Scrapping::extract/$1');
-    $routes->get('status/(:num)', 'Scrapping::status/$1');
-    $routes->get('detail/(:num)', 'Scrapping::detail/$1');
-    $routes->get('download/(:num)', 'Scrapping::download/$1');
-    $routes->delete('delete/(:num)', 'Scrapping::delete/$1');
-    $routes->post('delete/(:num)', 'Scrapping::delete/$1'); // fallback form delete
+    $routes->get('/', 'ScrappingController::index'); // DIUBAH
+    $routes->post('analyze', 'ScrappingController::analyze'); // DIUBAH
+    $routes->post('init-extract/(:num)', 'ScrappingController::initExtract/$1'); // DIUBAH
+    $routes->post('process-batch/(:num)', 'ScrappingController::processBatch/$1'); // DIUBAH
+    $routes->post('resume/(:num)', 'ScrappingController::resume/$1'); // DIUBAH
+    $routes->post('extract/(:num)', 'ScrappingController::extract/$1'); // DIUBAH
+    $routes->get('status/(:num)', 'ScrappingController::status/$1'); // DIUBAH
+    $routes->get('detail/(:num)', 'ScrappingController::detail/$1'); // DIUBAH
+    $routes->get('download/(:num)', 'ScrappingController::download/$1'); // DIUBAH
+    $routes->delete('delete/(:num)', 'ScrappingController::delete/$1'); // DIUBAH
+    $routes->post('delete/(:num)', 'ScrappingController::delete/$1'); // DIUBAH
 });
 // $routes->group('perusahaan', static function ($routes) {
 //     $routes->get('/',                     'Perusahaan::index');

@@ -149,8 +149,8 @@ class ScrappingController extends BaseController
         // Hanya kolom ringan: kolom LONGTEXT (analyzed_schema, pending_urls, extracted_data,
         // schema_columns, selected_fields) sengaja tidak diambil agar memori tetap kecil.
         $jobs = $this->jobModel
-            ->select('id, job_code, source_type, source_input, source_slug, detected_category, status, total_rows, progress_percent, excel_filename, created_at, updated_at')
-            ->orderBy('id', 'DESC')
+            ->select('id_job, job_code, source_type, source_input, source_slug, detected_category, status, total_rows, progress_percent, excel_filename, created_at, updated_at')
+            ->orderBy('id_job', 'DESC')
             ->limit(50)
             ->findAll();
         $configuredApiKey = env('GEMINI_API_KEY', '');
@@ -506,7 +506,7 @@ class ScrappingController extends BaseController
 
             return $this->jsonResponse([
                 'status'               => $job['status'],
-                'job_id'               => $job['id'],
+                'job_id'               => $job['id_job'],
                 'job_code'             => $job['job_code'],
                 'source_type'          => $job['source_type'],
                 'original_filename'    => $analyzedSchema['original_filename'] ?? basename((string) $job['source_input']),
@@ -558,7 +558,7 @@ class ScrappingController extends BaseController
                 $rawRows = $db->table('scrapping_results')
                     ->select('row_data')
                     ->where('job_id', $id)
-                    ->orderBy('id', 'ASC')
+                    ->orderBy('id_result', 'ASC')
                     ->get()
                     ->getResultArray();
 
@@ -655,17 +655,17 @@ class ScrappingController extends BaseController
             }
 
             // Hapus data hasil ekstraksi di tabel scrapping_companies dan scrapping_results
-            try {
-                $db = \Config\Database::connect();
-                if ($db->tableExists('scrapping_companies')) {
-                    $db->table('scrapping_companies')->where('job_id', $id)->delete();
-                }
-                if ($db->tableExists('scrapping_results')) {
-                    $db->table('scrapping_results')->where('job_id', $id)->delete();
-                }
-            } catch (\Throwable $e) {
-                log_message('warning', '[delete] Gagal menghapus scrapping_companies/scrapping_results: ' . $e->getMessage());
-            }
+try {
+    $db = \Config\Database::connect();
+    if ($db->tableExists('tb_perusahaan')) { // DIUBAH: sebelumnya 'scrapping_companies'
+        $db->table('tb_perusahaan')->where('job_id', $id)->delete(); // DIUBAH: sebelumnya 'scrapping_companies'
+    }
+    if ($db->tableExists('scrapping_results')) {
+        $db->table('scrapping_results')->where('job_id', $id)->delete();
+    }
+} catch (\Throwable $e) {
+    log_message('warning', '[delete] Gagal menghapus tb_perusahaan/scrapping_results: ' . $e->getMessage()); // DIUBAH: teks log
+}
 
             $this->jobModel->delete($id);
 
