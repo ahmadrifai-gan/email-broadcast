@@ -7,13 +7,13 @@ use CodeIgniter\Model;
 class SumberAnalisisModel extends Model
 {
     protected $table            = 'sumber_analisis';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_sumber_analisis';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'kontak_email_id',
+        'id_perusahaan',
         'jenis_sumber',
         'url_sumber',
         'status_pengambilan',
@@ -29,8 +29,8 @@ class SumberAnalisisModel extends Model
      */
     public function getByPerusahaan(int $perusahaanId): array
     {
-        return $this->where('kontak_email_id', $perusahaanId)
-            ->orderBy('id', 'DESC')
+        return $this->where('id_perusahaan', $perusahaanId)
+            ->orderBy('id_sumber_analisis', 'DESC')
             ->findAll();
     }
 
@@ -46,7 +46,7 @@ class SumberAnalisisModel extends Model
         ?string $error = null
     ): int {
         return $this->insert([
-            'kontak_email_id'      => $perusahaanId,
+            'id_perusahaan'        => $perusahaanId,
             'jenis_sumber'       => $jenis,
             'url_sumber'         => $url,
             'status_pengambilan' => $status,

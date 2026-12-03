@@ -2250,6 +2250,39 @@
         }
     }
 
+    // BARU: pilih mode lalu sembunyikan tab lawannya (lock = true), atau tampilkan keduanya (lock = false)
+function setScrapMode(type, lock = true) {
+    switchTab(type);
+
+    const tabUrlBtn = document.getElementById('tabUrlBtn');
+    const tabPdfBtn = document.getElementById('tabPdfBtn');
+
+    if (lock) {
+        if (tabUrlBtn) tabUrlBtn.style.display = (type === 'url') ? '' : 'none';
+        if (tabPdfBtn) tabPdfBtn.style.display = (type === 'pdf') ? '' : 'none';
+    } else {
+        if (tabUrlBtn) tabUrlBtn.style.display = '';
+        if (tabPdfBtn) tabPdfBtn.style.display = '';
+    }
+
+    // Kosongkan input mode lawan supaya tidak ikut terkirim
+    if (type === 'url') {
+        clearSelectedFile();
+    } else {
+        const urlInput = document.getElementById('targetUrl');
+        if (urlInput) urlInput.value = '';
+    }
+}
+window.setScrapMode = setScrapMode;
+
+// BARU: dukung pemanggilan lewat URL, mis. /scrapping?mode=url atau /scrapping?mode=pdf
+document.addEventListener('DOMContentLoaded', function () {
+    const mode = new URLSearchParams(window.location.search).get('mode');
+    if (mode === 'url' || mode === 'pdf') {
+        setScrapMode(mode);
+    }
+});
+
     function toggleApiSettings() {
         const box = document.getElementById('apiSettingsBox');
         if (box) {

@@ -7,12 +7,13 @@ use CodeIgniter\Model;
 class PengaturanAiModel extends Model
 {
     protected $table            = 'pengaturan_ai';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'id_pengaturan_ai';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = [
+        'id_apikey',
         'nama_model',
         'provider',
         'instruksi_ai',
@@ -34,9 +35,9 @@ class PengaturanAiModel extends Model
      */
     public function getActiveConfig(): ?array
     {
-        $config = $this->where('status', 'aktif')->orderBy('id', 'ASC')->first();
+        $config = $this->where('status', 'aktif')->orderBy('id_pengaturan_ai', 'ASC')->first();
         if (!$config) {
-            $config = $this->orderBy('id', 'ASC')->first();
+            $config = $this->orderBy('id_pengaturan_ai', 'ASC')->first();
         }
 
         if ($config) {
