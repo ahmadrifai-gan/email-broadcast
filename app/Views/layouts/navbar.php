@@ -2,7 +2,7 @@
     <!-- Logo -->
     <a href="<?= site_url('dashboard') ?>" class="logo">
         <span class="logo-mini"><b>S</b>M</span>
-        <span class="logo-lg"><b>Sis</b>Market</span>
+        <span class="logo-lg"><b>Si</b>Market</span>
     </a>
 
     <nav class="navbar navbar-static-top">

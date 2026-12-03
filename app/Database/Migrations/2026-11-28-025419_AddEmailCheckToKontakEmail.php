@@ -8,7 +8,7 @@ class AddEmailCheckToKontakEmail extends Migration
 {
     public function up()
     {
-        $this->forge->addColumn('kontak_email', [
+        $this->forge->addColumn('', [
             'status_email' => [
                 'type'       => 'VARCHAR',
                 'constraint' => '20',
