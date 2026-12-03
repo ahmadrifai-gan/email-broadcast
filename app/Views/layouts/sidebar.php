@@ -49,17 +49,17 @@
                             <i class="fa fa-folder-open"></i> <span>Kategori Perusahaan</span>
                         </a>
                     </li>
-                    <li class="<?= url_is('kontak*') ? 'active' : '' ?>">
-                        <a href="<?= site_url('kontak') ?>">
-                            <i class="fa fa-address-book-o"></i> <span>Master Data</span>
-                        </a>
-                    </li>
                     <li class="treeview <?= url_is('data_kontak*') || url_is('produk-perusahaan*') || url_is('history-ekspor*') ? 'active' : '' ?>">
                         <a href="#">
-                            <i class="fa fa-bar-chart"></i> <span>Data Perusahaan</span>
+                            <i class="fa fa-bar-chart"></i> <span>Data Lengkap</span>
                             <i class="fa fa-angle-left pull-right"></i>
                         </a>
                         <ul class="treeview-menu">
+                            <li class="<?= url_is('kontak*') ? 'active' : '' ?>">
+                                <a href="<?= site_url('kontak') ?>">
+                                    <i class="fa fa-circle-o"></i> Semua Data Perusahaan
+                                </a>
+                            </li>
                             <li class="<?= url_is('data_kontak/website*') ? 'active' : '' ?>">
                                 <a href="<?= site_url('data_kontak/website') ?>">
                                     <i class="fa fa-circle-o"></i> Data Website
