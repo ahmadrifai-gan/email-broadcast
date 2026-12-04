@@ -213,6 +213,30 @@ $routes->get('data-kontak/produk-perusahaan/edit/(:num)', 'ProdukPerusahaan::edi
 $routes->post('data-kontak/produk-perusahaan/update/(:num)', 'ProdukPerusahaan::update/$1');
 $routes->get('data-kontak/produk-perusahaan/delete/(:num)', 'ProdukPerusahaan::delete/$1');
 
+$routes->group('scrapping', ['namespace' => 'App\Controllers'], static function ($routes) {
+    $routes->options('(:any)', 'ScrappingController::options'); // DIUBAH: sebelumnya Scrapping::options
+
+    $routes->get('/', 'ScrappingController::index'); // DIUBAH
+    $routes->post('analyze', 'ScrappingController::analyze'); // DIUBAH
+    $routes->post('init-extract/(:num)', 'ScrappingController::initExtract/$1'); // DIUBAH
+    $routes->post('process-batch/(:num)', 'ScrappingController::processBatch/$1'); // DIUBAH
+    $routes->post('resume/(:num)', 'ScrappingController::resume/$1'); // DIUBAH
+    $routes->post('extract/(:num)', 'ScrappingController::extract/$1'); // DIUBAH
+    $routes->get('status/(:num)', 'ScrappingController::status/$1'); // DIUBAH
+    $routes->get('detail/(:num)', 'ScrappingController::detail/$1'); // DIUBAH
+    $routes->get('download/(:num)', 'ScrappingController::download/$1'); // DIUBAH
+    $routes->delete('delete/(:num)', 'ScrappingController::delete/$1'); // DIUBAH
+    $routes->post('delete/(:num)', 'ScrappingController::delete/$1'); // DIUBAH
+});
+// $routes->group('perusahaan', static function ($routes) {
+//     $routes->get('/',                     'Perusahaan::index');
+//     $routes->get('detail/(:num)',         'Perusahaan::detail/$1');
+//     $routes->post('delete/(:num)',        'Perusahaan::delete/$1');
+//     $routes->post('bulk-delete',          'Perusahaan::bulkDelete');
+//     $routes->post('import-single/(:num)', 'Perusahaan::importSingle/$1');
+//     $routes->get('import-preview',        'Perusahaan::importPreview');
+//     $routes->post('import-all',           'Perusahaan::importAll');
+// });
 // History Ekspor
 // History Ekspor
 $routes->get('data-kontak/history-ekspor', 'HistoryEkspor::index');
