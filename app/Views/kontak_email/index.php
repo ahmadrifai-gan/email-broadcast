@@ -26,896 +26,160 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
 ?>
 
 <style>
-    /* ===== Tampilan halaman Kontak (meniru gaya halaman Perusahaan) ===== */
-    .kp-head {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 18px;
-    }
-
-    .kp-sub {
-        color: #6c757d;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    .kp-head-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .kp-btn {
-        border-radius: 6px;
-        font-weight: 500;
-        padding: 7px 14px;
-    }
-
-    .kp-btn-outline-success {
-        color: #198754;
-        background: #fff;
-        border: 1px solid #198754;
-    }
-
-    .kp-btn-outline-success:hover,
-    .kp-btn-outline-success:focus {
-        color: #fff;
-        background: #198754;
-    }
-
-    .kp-btn-outline-danger {
-        color: #dc3545;
-        background: #fff;
-        border: 1px solid #dc3545;
-    }
-
-    .kp-btn-outline-danger:hover,
-    .kp-btn-outline-danger:focus {
-        color: #fff;
-        background: #dc3545;
-    }
-
-    .kp-btn-primary {
-        color: #fff;
-        background: #0d6efd;
-        border: 1px solid #0d6efd;
-    }
-
-    .kp-btn-primary:hover,
-    .kp-btn-primary:focus {
-        color: #fff;
-        background: #0b5ed7;
-        border-color: #0a58ca;
-    }
-
-    .kp-btn-secondary {
-        color: #fff;
-        background: #6c757d;
-        border: 1px solid #6c757d;
-    }
-
-    .kp-btn-secondary:hover,
-    .kp-btn-secondary:focus {
-        color: #fff;
-        background: #5c636a;
-    }
-
-    .kp-alert {
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
-    }
-
-    .kp-card {
-        background: #fff;
-        border: 1px solid #e7e9ed;
-        border-radius: 10px;
-        box-shadow: 0 1px 3px rgba(16, 24, 40, .07);
-        margin-bottom: 20px;
-        overflow: hidden;
-    }
-
-    .kp-card-head {
-        padding: 14px 18px;
-        border-bottom: 1px solid #e7e9ed;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-    }
-
-    .kp-card-body {
-        padding: 18px;
-    }
-
-    .kp-card-foot {
-        padding: 12px 18px;
-        border-top: 1px solid #e7e9ed;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-    }
-
-    .kp-total {
-        font-weight: 600;
-        color: #212529;
-    }
-
-    .kp-muted {
-        color: #6c757d;
-    }
-
-    .kp-filter .input-group-addon {
-        background: #f8f9fa;
-        color: #6c757d;
-        border-radius: 6px 0 0 6px;
-    }
-
-    .kp-filter .form-control {
-        height: 38px;
-        border-radius: 0 6px 6px 0;
-        box-shadow: none;
-    }
-
-    .kp-filter select.form-control {
-        border-radius: 6px;
-    }
-
-    .kp-filter .form-control:focus {
-        border-color: #86b7fe;
-    }
-
-    .kp-filter-row>div {
-        margin-bottom: 8px;
-    }
-
-    .kp-table {
-        width: 100%;
-        margin: 0;
-        border-collapse: collapse;
-    }
-
-    .kp-table th {
-        background: #f8f9fa;
-        color: #495057;
-        font-weight: 600;
-        font-size: 13px;
-        padding: 12px 14px;
-        border-bottom: 1px solid #dee2e6;
-        white-space: nowrap;
-    }
-
-    .kp-table td {
-        padding: 12px 14px;
-        border-top: 1px solid #eef0f2;
-        vertical-align: middle;
-        font-size: 13.5px;
-        color: #374151;
-    }
-
-    .kp-table tbody tr:first-child td {
-        border-top: 0;
-    }
-
-    .kp-table tbody tr:hover {
-        background: #f6f9ff;
-    }
-
-    .kp-no {
-        color: #6c757d;
-        font-size: 12.5px;
-    }
-
-    .kp-name {
-        font-weight: 600;
-        color: #1f2937;
-    }
-
-    .kp-small {
-        font-size: 12px;
-        color: #6b7280;
-    }
-
-    .kp-line {
-        max-width: 220px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .kp-line .fa {
-        width: 14px;
-        color: #9aa1ab;
-        margin-right: 3px;
-    }
-
-    .kp-badge {
-        display: inline-block;
-        padding: 3px 9px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 500;
-        border: 1px solid #dee2e6;
-        background: #f8f9fa;
-        color: #6c757d;
-        line-height: 1.4;
-    }
-
-    .kp-badge-primary {
-        color: #0d6efd;
-        background: #eef4ff;
-        border-color: #cfe0ff;
-    }
-
-    .kp-badge-danger {
-        color: #dc3545;
-        background: #fdecee;
-        border-color: #f6c7cc;
-    }
-
-    .kp-badge-success {
-        color: #198754;
-        background: #e9f7ef;
-        border-color: #bfe5cf;
-    }
-
-    a.kp-badge:hover {
-        text-decoration: none;
-        opacity: .85;
-    }
-
-    .kp-actions {
-        display: inline-flex;
-        gap: 4px;
-        align-items: center;
-    }
-
-    .kp-actions form {
-        margin: 0;
-        display: inline-block;
-    }
-
-    .kp-icon-btn {
-        width: 32px;
-        height: 32px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: #fff;
-        border: 1px solid #dee2e6;
-        border-radius: 6px;
-        cursor: pointer;
-    }
-
-    .kp-icon-btn:hover {
-        background: #f1f3f5;
-    }
-
-    .kp-icon-edit {
-        color: #0d6efd;
-    }
-
-    .kp-icon-del {
-        color: #dc3545;
-    }
-
-    .kp-empty {
-        padding: 44px 10px;
-        text-align: center;
-        color: #6c757d;
-    }
-
-    .kp-empty .fa {
-        display: block;
-        font-size: 30px;
-        margin-bottom: 8px;
-    }
-
-    .kp-card-foot .pagination {
-        margin: 0;
-    }
-
-    .kp-card-foot .pagination>li>a,
-    .kp-card-foot .pagination>li>span {
-        font-size: 13px;
-        padding: 4px 10px;
-        color: #0d6efd;
-    }
-
-    .kp-card-foot .pagination>.active>a,
-    .kp-card-foot .pagination>.active>span {
-        background: #0d6efd;
-        border-color: #0d6efd;
-        color: #fff;
-    }
-
-    /* Modal */
-    .kp-modal .modal-content {
-        border: 0;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    .kp-modal .modal-header {
-        background: #f8f9fa;
-        border-bottom: 1px solid #e7e9ed;
-        padding: 14px 18px;
-    }
-
-    .kp-modal .modal-title {
-        font-weight: 600;
-    }
-
-    .kp-modal .modal-title .fa {
-        color: #0d6efd;
-        margin-right: 6px;
-    }
-
-    .kp-modal .modal-footer {
-        background: #fff;
-        border-top: 1px solid #e7e9ed;
-    }
-
-    .kp-modal .form-control {
-        border-radius: 0 6px 6px 0;
-        box-shadow: none;
-    }
-
-    .kp-modal textarea.form-control,
-    .kp-modal select.form-control {
-        border-radius: 6px;
-    }
-
-    .kp-modal .input-group-addon {
-        background: #f8f9fa;
-        color: #6c757d;
-        border-radius: 6px 0 0 6px;
-        min-width: 40px;
-    }
-
-    .kp-modal label.control-label {
-        font-weight: 600;
-        font-size: 13px;
-        color: #495057;
-    }
-
-    .kp-section {
-        font-size: 13px;
-        font-weight: 600;
-        color: #0d6efd;
-        border-bottom: 1px solid #e7e9ed;
-        padding-bottom: 6px;
-        margin: 0 0 14px;
-    }
-
-    .kp-info {
-        background: #e8f3fe;
-        border: 1px solid #cfe2ff;
-        color: #084298;
-        border-radius: 8px;
-        padding: 10px 14px;
-        margin-bottom: 14px;
-        font-size: 13px;
-    }
-
-    .kp-drop {
-        border: 2px dashed #ced4da;
-        border-radius: 8px;
-        background: #fafbfc;
-        padding: 18px;
-        text-align: center;
-    }
-
-    .kp-drop .fa {
-        font-size: 28px;
-        color: #198754;
-        display: block;
-        margin-bottom: 8px;
-    }
-
-    .kp-drop input[type=file] {
-        margin: 0 auto;
-    }
-
-    .kp-head {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 18px;
-    }
-
-    .kp-sub {
-        color: #6c757d;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    .kp-btn {
-        border-radius: 6px;
-        font-weight: 500;
-        padding: 7px 14px;
-    }
-
-    .kp-btn-primary {
-        color: #fff;
-        background: #0d6efd;
-        border: 1px solid #0d6efd;
-    }
-
-    .kp-btn-primary:hover,
-    .kp-btn-primary:focus {
-        color: #fff;
-        background: #0b5ed7;
-    }
-
-    .kp-btn-secondary {
-        color: #fff;
-        background: #6c757d;
-        border: 1px solid #6c757d;
-    }
-
-    .kp-btn-secondary:hover,
-    .kp-btn-secondary:focus {
-        color: #fff;
-        background: #5c636a;
-    }
-
-    .kp-btn-danger {
-        color: #fff;
-        background: #dc3545;
-        border: 1px solid #dc3545;
-    }
-
-    .kp-btn-danger:hover,
-    .kp-btn-danger:focus {
-        color: #fff;
-        background: #bb2d3b;
-    }
-
-    .kp-btn-outline-primary {
-        color: #0d6efd;
-        background: #fff;
-        border: 1px solid #0d6efd;
-    }
-
-    .kp-btn-outline-primary:hover,
-    .kp-btn-outline-primary:focus {
-        color: #fff;
-        background: #0d6efd;
-    }
-
-    .kp-btn-outline-danger {
-        color: #dc3545;
-        background: #fff;
-        border: 1px solid #dc3545;
-    }
-
-    .kp-btn-outline-danger:hover,
-    .kp-btn-outline-danger:focus {
-        color: #fff;
-        background: #dc3545;
-    }
-
-    .kp-alert {
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
-    }
-
-    .kp-card {
-        background: #fff;
-        border: 1px solid #e7e9ed;
-        border-radius: 10px;
-        box-shadow: 0 1px 3px rgba(16, 24, 40, .07);
-        margin-bottom: 20px;
-        overflow: hidden;
-    }
-
-    .kp-card-head {
-        padding: 14px 18px;
-        border-bottom: 1px solid #e7e9ed;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        min-height: 56px;
-    }
-
-    .kp-card-body {
-        padding: 18px;
-    }
-
-    .kp-card-foot {
-        padding: 12px 18px;
-        border-top: 1px solid #e7e9ed;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-    }
-
-    .kp-total {
-        font-weight: 600;
-        color: #212529;
-    }
-
-    .kp-muted {
-        color: #6c757d;
-    }
-
-    .kp-filter .input-group-addon {
-        background: #f8f9fa;
-        color: #6c757d;
-        border-radius: 6px 0 0 6px;
-    }
-
-    .kp-filter .form-control {
-        height: 38px;
-        border-radius: 0 6px 6px 0;
-        box-shadow: none;
-    }
-
-    .kp-filter select.form-control {
-        border-radius: 6px;
-    }
-
-    .kp-filter-row>div {
-        margin-bottom: 8px;
-    }
-
-    .kp-table {
-        width: 100%;
-        margin: 0;
-        border-collapse: collapse;
-    }
-
-    .kp-table th {
-        background: #f8f9fa;
-        color: #495057;
-        font-weight: 600;
-        font-size: 13px;
-        padding: 12px 14px;
-        border-bottom: 1px solid #dee2e6;
-        white-space: nowrap;
-    }
-
-    .kp-table td {
-        padding: 12px 14px;
-        border-top: 1px solid #eef0f2;
-        vertical-align: middle;
-        font-size: 13.5px;
-        color: #374151;
-    }
-
-    .kp-table tbody tr:first-child td {
-        border-top: 0;
-    }
-
-    .kp-table tbody tr:hover {
-        background: #f6f9ff;
-    }
-
-    .kp-no {
-        color: #6c757d;
-        font-size: 12.5px;
-    }
-
-    .kp-name {
-        font-weight: 600;
-        color: #1f2937;
-    }
-
-    .kp-small {
-        font-size: 12px;
-        color: #6b7280;
-    }
-
-    .kp-clip {
-        max-width: 180px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .kp-produk {
-        max-height: 80px;
-        overflow-y: auto;
-        white-space: pre-line;
-        font-size: 12.5px;
-        background: #f8f9fa;
-        border: 1px solid #e7e9ed;
-        border-radius: 6px;
-        padding: 8px;
-        color: #6c757d;
-    }
-
-    .kp-badge {
-        display: inline-block;
-        padding: 3px 9px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 500;
-        border: 1px solid #dee2e6;
-        background: #f8f9fa;
-        color: #6c757d;
-        line-height: 1.4;
-    }
-
-    .kp-badge-primary {
-        color: #0d6efd;
-        background: #eef4ff;
-        border-color: #cfe0ff;
-    }
-
-    .kp-badge-danger {
-        color: #dc3545;
-        background: #fdecee;
-        border-color: #f6c7cc;
-    }
-
-    .kp-badge-success {
-        color: #198754;
-        background: #e9f7ef;
-        border-color: #bfe5cf;
-    }
-
-    .kp-badge-warning {
-        color: #8a6100;
-        background: #fff6dd;
-        border-color: #f5e0a0;
-    }
-
-    .kp-badge-info {
-        color: #055160;
-        background: #e0f6fb;
-        border-color: #a8e3f0;
-    }
-
-    a.kp-badge:hover {
-        text-decoration: none;
-        opacity: .85;
-    }
-
-    .kp-links {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        align-items: flex-start;
-    }
-
-    .kp-actions {
-        display: inline-flex;
-        gap: 4px;
-        align-items: center;
-    }
-
-    .kp-icon-btn {
-        width: 32px;
-        height: 32px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: #fff;
-        border: 1px solid #dee2e6;
-        border-radius: 6px;
-        cursor: pointer;
-        color: #6c757d;
-    }
-
-    .kp-icon-btn:hover {
-        background: #f1f3f5;
-        text-decoration: none;
-    }
-
-    .kp-icon-btn.is-blue {
-        color: #0d6efd;
-    }
-
-    .kp-icon-btn.is-green {
-        color: #198754;
-    }
-
-    .kp-icon-btn.is-red {
-        color: #dc3545;
-    }
-
-    .kp-icon-btn.is-off {
-        color: #adb5bd;
-    }
-
-    .kp-empty {
-        padding: 44px 10px;
-        text-align: center;
-        color: #6c757d;
-    }
-
-    .kp-empty .fa {
-        display: block;
-        font-size: 30px;
-        margin-bottom: 8px;
-    }
-
-    .kp-card-foot .pagination {
-        margin: 0;
-    }
-
-    .kp-card-foot .pagination>li>a,
-    .kp-card-foot .pagination>li>span {
-        font-size: 13px;
-        padding: 4px 10px;
-        color: #0d6efd;
-    }
-
-    .kp-card-foot .pagination>.active>a {
-        background: #0d6efd;
-        border-color: #0d6efd;
-        color: #fff;
-    }
-
-    .kp-modal .modal-content {
-        border: 0;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    .kp-modal .modal-header {
-        background: #f8f9fa;
-        border-bottom: 1px solid #e7e9ed;
-        padding: 14px 18px;
-    }
-
-    .kp-modal .modal-title {
-        font-weight: 600;
-    }
-
-    .kp-modal .modal-footer {
-        border-top: 1px solid #e7e9ed;
-    }
-
-    .kp-label {
-        display: block;
-        font-size: 12px;
-        color: #6c757d;
-        margin-bottom: 2px;
-    }
-
-    .kp-box {
-        border: 1px solid #e7e9ed;
-        border-radius: 8px;
-        padding: 12px;
-        text-align: center;
-        background: #f8f9fa;
-        margin-bottom: 10px;
-    }
-
-    .kp-box .n {
-        font-size: 22px;
-        font-weight: 700;
-    }
-
-    .kp-info {
-        background: #e8f3fe;
-        border: 1px solid #cfe2ff;
-        color: #084298;
-        border-radius: 8px;
-        padding: 10px 14px;
-        margin-bottom: 14px;
-        font-size: 13px;
-    }
-
-    .kp-block {
-        border: 1px solid #e7e9ed;
-        border-radius: 8px;
-        padding: 12px;
-        margin-bottom: 12px;
-    }
-
-    .kp-block h5 {
-        margin: 0 0 10px;
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    .kp-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 3px 0;
-        font-size: 13px;
-    }
-
-    .kp-head-actions .btn {
-        white-space: nowrap;
-    }
+    /* ===== Halaman Kontak ===== */
+    .kp-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .kp-sub { color: #6c757d; font-size: 13px; margin: 0; }
+    .kp-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kp-head-actions .btn { white-space: nowrap; }
+
+    .kp-btn { border-radius: 6px; font-weight: 500; padding: 7px 14px; }
+    .kp-btn-primary { color: #fff; background: #0d6efd; border: 1px solid #0d6efd; }
+    .kp-btn-primary:hover, .kp-btn-primary:focus { color: #fff; background: #0b5ed7; border-color: #0a58ca; }
+    .kp-btn-secondary { color: #fff; background: #6c757d; border: 1px solid #6c757d; }
+    .kp-btn-secondary:hover, .kp-btn-secondary:focus { color: #fff; background: #5c636a; }
+    .kp-btn-danger { color: #fff; background: #dc3545; border: 1px solid #dc3545; }
+    .kp-btn-danger:hover, .kp-btn-danger:focus { color: #fff; background: #bb2d3b; }
+    .kp-btn-outline-primary { color: #0d6efd; background: #fff; border: 1px solid #0d6efd; }
+    .kp-btn-outline-primary:hover, .kp-btn-outline-primary:focus { color: #fff; background: #0d6efd; }
+    .kp-btn-outline-success { color: #198754; background: #fff; border: 1px solid #198754; }
+    .kp-btn-outline-success:hover, .kp-btn-outline-success:focus { color: #fff; background: #198754; }
+    .kp-btn-outline-danger { color: #dc3545; background: #fff; border: 1px solid #dc3545; }
+    .kp-btn-outline-danger:hover, .kp-btn-outline-danger:focus { color: #fff; background: #dc3545; }
+
+    .kp-alert { border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+
+    .kp-card { background: #fff; border: 1px solid #e7e9ed; border-radius: 10px; box-shadow: 0 1px 3px rgba(16, 24, 40, .07); margin-bottom: 20px; overflow: hidden; }
+    .kp-card-head { padding: 14px 18px; border-bottom: 1px solid #e7e9ed; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; }
+    .kp-card-body { padding: 18px; }
+    .kp-card-foot { padding: 12px 18px; border-top: 1px solid #e7e9ed; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .kp-total { font-weight: 600; color: #212529; }
+    .kp-muted { color: #6c757d; }
+
+    .kp-filter .input-group-addon { background: #f8f9fa; color: #6c757d; border-radius: 6px 0 0 6px; }
+    .kp-filter .form-control { height: 38px; border-radius: 0 6px 6px 0; box-shadow: none; }
+    .kp-filter select.form-control { border-radius: 6px; }
+    .kp-filter .form-control:focus { border-color: #86b7fe; }
+    .kp-filter-row > div { margin-bottom: 8px; }
+
+    /* Tabel */
+    .kp-table { width: 100%; margin: 0; border-collapse: collapse; }
+    .kp-table th { background: #f8f9fa; color: #495057; font-weight: 600; font-size: 13px; padding: 12px 14px; border-bottom: 1px solid #dee2e6; white-space: nowrap; }
+    .kp-table td { padding: 12px 14px; border-top: 1px solid #eef0f2; vertical-align: middle; font-size: 13.5px; color: #374151; }
+    .kp-table tbody tr:first-child td { border-top: 0; }
+    .kp-table tbody tr:hover { background: #f6f9ff; }
+    .kp-no { color: #6c757d; font-size: 12.5px; }
+    .kp-name { font-weight: 600; color: #1f2937; }
+    .kp-small { font-size: 12px; color: #6b7280; }
+    .kp-line { max-width: 230px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .kp-line .kp-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .kp-line .fa { width: 14px; flex: 0 0 14px; color: #9aa1ab; }
+    .kp-produk { max-height: 80px; overflow-y: auto; white-space: pre-line; font-size: 12.5px; background: #f8f9fa; border: 1px solid #e7e9ed; border-radius: 6px; padding: 8px; color: #6c757d; }
+
+    /* Tombol "+N lainnya" */
+    .kp-more { flex: 0 0 auto; display: inline-block; padding: 1px 7px; font-size: 11.5px; font-weight: 600; line-height: 1.5; color: #0d6efd; background: #eef4ff; border: 1px solid #cfe0ff; border-radius: 10px; cursor: pointer; }
+    a.kp-more:hover { text-decoration: none; }
+    .kp-more:hover, .kp-more:focus { color: #fff; background: #0d6efd; border-color: #0d6efd; outline: 0; }
+
+    .kp-badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 500; border: 1px solid #dee2e6; background: #f8f9fa; color: #6c757d; line-height: 1.4; }
+    .kp-badge-primary { color: #0d6efd; background: #eef4ff; border-color: #cfe0ff; }
+    .kp-badge-danger { color: #dc3545; background: #fdecee; border-color: #f6c7cc; }
+    .kp-badge-success { color: #198754; background: #e9f7ef; border-color: #bfe5cf; }
+    .kp-badge-warning { color: #8a6100; background: #fff6dd; border-color: #f5e0a0; }
+    .kp-badge-info { color: #055160; background: #e0f6fb; border-color: #a8e3f0; }
+    a.kp-badge:hover { text-decoration: none; opacity: .85; }
+
+    .kp-links { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+    .kp-links-row { display: flex; align-items: center; gap: 5px; }
+
+    .kp-actions { display: inline-flex; gap: 4px; align-items: center; }
+    .kp-actions form { margin: 0; display: inline-block; }
+    .kp-icon-btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #dee2e6; border-radius: 6px; cursor: pointer; color: #6c757d; }
+    .kp-icon-btn:hover { background: #f1f3f5; text-decoration: none; }
+    .kp-icon-btn.is-blue { color: #0d6efd; }
+    .kp-icon-btn.is-green { color: #198754; }
+    .kp-icon-btn.is-red { color: #dc3545; }
+
+    .kp-empty { padding: 44px 10px; text-align: center; color: #6c757d; }
+    .kp-empty .fa { display: block; font-size: 30px; margin-bottom: 8px; }
+
+    .kp-card-foot .pagination { margin: 0; }
+    .kp-card-foot .pagination > li > a, .kp-card-foot .pagination > li > span { font-size: 13px; padding: 4px 10px; color: #0d6efd; }
+    .kp-card-foot .pagination > .active > a, .kp-card-foot .pagination > .active > span { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+
+    /* Modal umum */
+    .kp-modal .modal-content { border: 0; border-radius: 10px; overflow: hidden; }
+    .kp-modal .modal-header { background: #f8f9fa; border-bottom: 1px solid #e7e9ed; padding: 14px 18px; }
+    .kp-modal .modal-title { font-weight: 600; }
+    .kp-modal .modal-title .fa { color: #0d6efd; margin-right: 6px; }
+    .kp-modal .modal-footer { background: #fff; border-top: 1px solid #e7e9ed; }
+    .kp-modal .form-control { border-radius: 0 6px 6px 0; box-shadow: none; }
+    .kp-modal textarea.form-control, .kp-modal select.form-control { border-radius: 6px; }
+    .kp-modal .input-group-addon { background: #f8f9fa; color: #6c757d; border-radius: 6px 0 0 6px; min-width: 40px; }
+    .kp-modal label.control-label { font-weight: 600; font-size: 13px; color: #495057; }
+
+    .kp-section { font-size: 13px; font-weight: 600; color: #0d6efd; border-bottom: 1px solid #e7e9ed; padding-bottom: 6px; margin: 0 0 14px; }
+    .kp-info { background: #e8f3fe; border: 1px solid #cfe2ff; color: #084298; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+    .kp-drop { border: 2px dashed #ced4da; border-radius: 8px; background: #fafbfc; padding: 18px; text-align: center; }
+    .kp-drop .fa { font-size: 28px; color: #198754; display: block; margin-bottom: 8px; }
+    .kp-drop input[type=file] { margin: 0 auto; }
+
+    .kp-label { display: block; font-size: 12px; color: #6c757d; margin-bottom: 2px; }
+    .kp-box { border: 1px solid #e7e9ed; border-radius: 8px; padding: 12px; text-align: center; background: #f8f9fa; margin-bottom: 10px; }
+    .kp-box .n { font-size: 22px; font-weight: 700; }
+    .kp-block { border: 1px solid #e7e9ed; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .kp-block h5 { margin: 0 0 10px; font-weight: 600; font-size: 14px; }
+    .kp-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+
+    /* ===== Modal detail ===== */
+    .dt-hero { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .dt-hero h3 { margin: 0; font-size: 19px; font-weight: 700; color: #1f2937; }
+    .dt-hero .dt-meta { color: #6c757d; font-size: 13px; margin-top: 2px; }
+
+    .dt-contact { border: 1px solid #e7e9ed; border-radius: 10px; background: #fff; padding: 12px 14px; margin-bottom: 12px; min-height: 86px; }
+    .dt-contact-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #6c757d; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
+    .dt-contact-head .fa { color: #0d6efd; font-size: 14px; }
+    .dt-contact-val { font-size: 14px; color: #1f2937; word-break: break-all; }
+    .dt-contact-foot { margin-top: 8px; }
+    .dt-contact-foot .kp-more { padding: 3px 10px; font-size: 12px; }
+
+    .dt-kv { margin-top: 12px; }
+    .dt-kv .dt-v { word-break: break-word; font-size: 13.5px; color: #1f2937; }
+    .dt-sec { margin-top: 18px; border-top: 1px solid #e7e9ed; padding-top: 12px; }
+    .dt-sec-title { font-weight: 700; font-size: 14px; color: #1f2937; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .dt-sec-title .fa { color: #0d6efd; }
+    .dt-text { white-space: pre-wrap; word-break: break-word; background: #f8f9fa; border: 1px solid #e7e9ed; border-radius: 6px; padding: 10px; font-size: 13px; color: #374151; }
+    .dt-hist { padding: 8px 0; border-top: 1px solid #eef0f2; font-size: 13px; word-break: break-word; }
+    .dt-hist:first-child { border-top: 0; }
+
+    /* ===== Modal daftar email / HP / website ===== */
+    .ls-table { width: 100%; margin: 0; }
+    .ls-table td { padding: 10px 6px; border-top: 1px solid #eef0f2; vertical-align: middle; font-size: 13.5px; }
+    .ls-table tr:first-child td { border-top: 0; }
+    .ls-val { word-break: break-all; font-weight: 500; color: #1f2937; }
+    .ls-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .ls-act { white-space: nowrap; text-align: right; width: 82px; }
+    .ls-act .kp-icon-btn { width: 30px; height: 30px; }
+
+    .ls-no { display: inline-block; min-width: 24px; text-align: center; font-size: 12px; color: #6c757d; background: #f1f3f5; border-radius: 10px; padding: 1px 6px; }
+    .ls-chk { width: 17px; height: 17px; cursor: pointer; margin: 0; }
+    .ls-table tr.is-utama td { background: #f6f9ff; }
+    .ls-btn-buka { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+    .kp-toast { position: fixed; top: 70px; right: 20px; z-index: 2000; max-width: 340px; color: #fff; background: #198754; padding: 10px 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); font-size: 13.5px; }
+    .kp-toast.is-error { background: #dc3545; }
 
     /* Modal analisis AI: posisi di tengah layar */
-    #modalAnalisis.in {
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-    }
-
-    #modalAnalisis .modal-dialog {
-        margin: 0 auto;
-        width: 100%;
-        max-width: 480px;
-    }
-
-    .az-state {
-        text-align: center;
-        padding: 10px 6px;
-    }
-
-    .az-icon {
-        font-size: 56px;
-        line-height: 1;
-        margin-bottom: 12px;
-    }
-
-    .az-icon.is-loading {
-        color: #0d6efd;
-    }
-
-    .az-icon.is-success {
-        color: #198754;
-    }
-
-    .az-icon.is-error {
-        color: #dc3545;
-    }
-
-    .az-title {
-        font-size: 17px;
-        font-weight: 600;
-        margin: 0 0 4px;
-    }
-
-    .az-sub {
-        color: #6c757d;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    .az-result {
-        margin-top: 14px;
-        text-align: left;
-        max-height: 220px;
-        overflow-y: auto;
-        white-space: pre-line;
-        font-size: 12.5px;
-        background: #f8f9fa;
-        border: 1px solid #e7e9ed;
-        border-radius: 6px;
-        padding: 10px;
-    }
-
-    .az-error-box {
-        margin-top: 14px;
-        text-align: left;
-        background: #fdecee;
-        border: 1px solid #f6c7cc;
-        color: #842029;
-        border-radius: 6px;
-        padding: 10px;
-        font-size: 13px;
-        word-break: break-word;
-    }
-
-    .az-logs {
-        margin-top: 10px;
-        text-align: left;
-        font-size: 12px;
-        color: #6c757d;
-        max-height: 120px;
-        overflow-y: auto;
-    }
+    #modalAnalisis.in { display: flex !important; align-items: center; justify-content: center; }
+    #modalAnalisis .modal-dialog { margin: 0 auto; width: 100%; max-width: 480px; }
+    .az-state { text-align: center; padding: 10px 6px; }
+    .az-icon { font-size: 56px; line-height: 1; margin-bottom: 12px; }
+    .az-icon.is-loading { color: #0d6efd; }
+    .az-icon.is-success { color: #198754; }
+    .az-icon.is-error { color: #dc3545; }
+    .az-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+    .az-sub { color: #6c757d; font-size: 13px; margin: 0; }
+    .az-result { margin-top: 14px; text-align: left; max-height: 220px; overflow-y: auto; white-space: pre-line; font-size: 12.5px; background: #f8f9fa; border: 1px solid #e7e9ed; border-radius: 6px; padding: 10px; }
+    .az-error-box { margin-top: 14px; text-align: left; background: #fdecee; border: 1px solid #f6c7cc; color: #842029; border-radius: 6px; padding: 10px; font-size: 13px; word-break: break-word; }
+    .az-logs { margin-top: 10px; text-align: left; font-size: 12px; color: #6c757d; max-height: 120px; overflow-y: auto; }
 </style>
 
 <!-- HEADER -->
@@ -968,7 +232,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                     <div class="input-group">
                         <span class="input-group-addon"><i class="fa fa-search"></i></span>
                         <input type="text" name="cari" value="<?= esc($cari) ?>" class="form-control"
-                            placeholder="Cari nama, perusahaan, email, no HP, kota, kategori...">
+                            placeholder="Cari nama, perusahaan, email, no HP, website, produk...">
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -1048,25 +312,35 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                     <?php $no = 1 + (($halaman - 1) * $pager->getPerPage()); ?>
                     <?php foreach ($kontak as $k): ?>
                         <?php
+                        $idK = (int) $k['id_perusahaan'];
+
+                        // Data untuk form ubah: tanpa daftar relasi agar atribut data-kontak tetap kecil
                         $jsonRow = $k;
-                        unset($jsonRow['produk_list']);
+                        unset($jsonRow['produk_list'], $jsonRow['emails'], $jsonRow['telepon'], $jsonRow['websites'], $jsonRow['produk_items']);
+
                         $lokasi = trim(($k['kota_kabupaten'] ?? '') . ', ' . ($k['provinsi'] ?? ''), ', ');
-                        $web = trim((string) ($k['website'] ?? ''));
+
+                        // Email / no HP / website diambil dari tabel masing-masing (lihat KontakModel::relasiUntuk)
+                        $listEmail = $k['emails'] ?? [];
+                        $listHp    = $k['telepon'] ?? [];
+                        $listWeb   = $k['websites'] ?? [];
+                        $emailUtama = $listEmail[0]['nilai'] ?? trim((string) ($k['email'] ?? ''));
+                        $hpUtama    = $listHp[0]['nilai'] ?? trim((string) ($k['no_hp'] ?? ''));
+                        $web        = trim((string) ($listWeb[0]['nilai'] ?? '')); // sudah dipecah per alamat oleh model
+
                         $adaWeb = $web !== '' && $web !== '-';
-                        $urlWeb = $adaWeb ? (strpos($web, 'http') === 0 ? $web : 'https://' . $web) : '';
+                        $urlWeb = $adaWeb ? (preg_match('#^https?://#i', $web) ? $web : 'https://' . $web) : '';
                         $katalog = trim((string) ($k['link_catalog'] ?? ''));
                         $adaKat = $katalog !== '' && $katalog !== '-';
                         $status = $k['status_analisis'] ?? 'belum_dianalisis';
                         $gagal = (int) ($k['jumlah_tidak_terkirim'] ?? 0);
-                        $prodCount = count($k['produk_list'] ?? []);
-                        $canImport = in_array($status, ['sukses', 'manual'], true) && $prodCount > 0;
 
                         // Variabel untuk status email
                         $statusEmail = $k['status_email'] ?? null;
                         $detailEmail = $k['detail_email'] ?? '';
                         ?>
-                        <tr data-id="<?= $k['id_perusahaan'] ?>">
-                            <td><input type="checkbox" class="row-select" value="<?= $k['id_perusahaan'] ?>"
+                        <tr data-id="<?= $idK ?>">
+                            <td><input type="checkbox" class="row-select" value="<?= $idK ?>"
                                     onclick="updateSelectedCount()"></td>
                             <td class="kp-no"><?= $no++ ?></td>
                             <td>
@@ -1080,20 +354,36 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <div class="kp-line" title="<?= esc($k['email'] ?? '', 'attr') ?>"><i
-                                        class="fa fa-envelope-o"></i><?= esc($k['email'] ?? '-') ?></div>
-                                <div class="kp-line kp-small"><i class="fa fa-phone"></i><?= esc($k['no_hp'] ?: '-') ?></div>
-                                <div class="kp-line kp-small"><i class="fa fa-map-marker"></i><?= esc($lokasi ?: '-') ?></div>
+                                <div class="kp-line" title="<?= esc($emailUtama, 'attr') ?>">
+                                    <i class="fa fa-envelope-o"></i>
+                                    <span class="kp-text js-email-utama"><?= esc($emailUtama !== '' ? $emailUtama : '-') ?></span>
+                                    <?php if (count($listEmail) > 1): ?>
+                                        <button type="button" class="kp-more btn-lihat-daftar" data-src="row"
+                                            data-id="<?= $idK ?>" data-jenis="email"
+                                            title="Lihat semua email">+<?= count($listEmail) - 1 ?></button>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="kp-line kp-small" title="<?= esc($hpUtama, 'attr') ?>">
+                                    <i class="fa fa-phone"></i>
+                                    <span class="kp-text"><?= esc($hpUtama !== '' ? $hpUtama : '-') ?></span>
+                                    <?php if (count($listHp) > 1): ?>
+                                        <button type="button" class="kp-more btn-lihat-daftar" data-src="row"
+                                            data-id="<?= $idK ?>" data-jenis="telepon"
+                                            title="Lihat semua nomor">+<?= count($listHp) - 1 ?></button>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="kp-line kp-small"><i class="fa fa-map-marker"></i><span
+                                        class="kp-text"><?= esc($lokasi ?: '-') ?></span></div>
                             </td>
 
                             <!-- KOLOM STATUS EMAIL -->
-                            <td class="text-center js-status-email" data-id="<?= $k['id_perusahaan'] ?>">
+                            <td class="text-center js-status-email" data-id="<?= $idK ?>">
                                 <?php if ($statusEmail === 'terdaftar'): ?>
-                                    <span class="kp-badge kp-badge-success" title="<?= esc($detailEmail) ?>">
+                                    <span class="kp-badge kp-badge-success" title="<?= esc($detailEmail, 'attr') ?>">
                                         <i class="fa fa-check"></i> Terdaftar
                                     </span>
                                 <?php elseif ($statusEmail === 'tidak_terdaftar'): ?>
-                                    <span class="kp-badge kp-badge-danger" title="<?= esc($detailEmail) ?>">
+                                    <span class="kp-badge kp-badge-danger" title="<?= esc($detailEmail, 'attr') ?>">
                                         <i class="fa fa-times"></i> Tidak Terdaftar
                                     </span>
                                 <?php else: ?>
@@ -1105,13 +395,20 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
 
                             <td>
                                 <div class="kp-links">
-                                    <?php if ($adaWeb): ?>
-                                        <a href="<?= esc($urlWeb, 'attr') ?>" target="_blank" rel="noopener"
-                                            class="kp-badge kp-badge-primary" title="<?= esc($web, 'attr') ?>"><i
-                                                class="fa fa-globe"></i> Web</a>
-                                    <?php else: ?>
-                                        <span class="kp-badge"><i class="fa fa-globe"></i> -</span>
-                                    <?php endif; ?>
+                                    <div class="kp-links-row">
+                                        <?php if ($adaWeb): ?>
+                                            <a href="<?= esc($urlWeb, 'attr') ?>" target="_blank" rel="noopener"
+                                                class="kp-badge kp-badge-primary js-web-link" title="<?= esc($web, 'attr') ?>"><i
+                                                    class="fa fa-globe"></i> Web</a>
+                                        <?php else: ?>
+                                            <span class="kp-badge"><i class="fa fa-globe"></i> -</span>
+                                        <?php endif; ?>
+                                        <?php if (count($listWeb) > 1): ?>
+                                            <button type="button" class="kp-more btn-lihat-daftar" data-src="row"
+                                                data-id="<?= $idK ?>" data-jenis="website"
+                                                title="Lihat semua website">+<?= count($listWeb) - 1 ?></button>
+                                        <?php endif; ?>
+                                    </div>
                                     <?php if ($adaKat): ?>
                                         <a href="<?= esc($katalog, 'attr') ?>" target="_blank" rel="noopener"
                                             class="kp-badge kp-badge-danger" title="<?= esc($katalog, 'attr') ?>"><i
@@ -1150,27 +447,26 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                                 <div class="kp-actions">
                                     <!-- TOMBOL CEK EMAIL -->
                                     <button type="button" class="kp-icon-btn is-green btn-cek-email"
-                                        title="Cek Validitas Email"
-                                        data-id="<?= $k['id_perusahaan'] ?>">
+                                        title="Cek Validitas Email" data-id="<?= $idK ?>">
                                         <i class="fa fa-envelope-o"></i>
                                     </button>
                                     <button type="button" class="kp-icon-btn is-blue"
-                                        onclick="showCompanyDetail(<?= $k['id_perusahaan'] ?>)" title="Lihat detail">
+                                        onclick="showCompanyDetail(<?= $idK ?>)" title="Lihat detail">
                                         <i class="fa fa-eye"></i>
                                     </button>
                                     <button type="button" class="kp-icon-btn is-green btn-analisis-ai" title="Analisis AI"
-                                        data-url="<?= site_url('analisis-ai/kontak/' . $k['id_perusahaan']) ?>"
+                                        data-url="<?= site_url('analisis-ai/kontak/' . $idK) ?>"
                                         data-nama="<?= esc($k['nama_perusahaan'] ?? '', 'attr') ?>">
                                         <i class="fa fa-magic"></i>
                                     </button>
                                     <button type="button" class="kp-icon-btn is-blue" title="Ubah kontak" data-toggle="modal"
                                         data-target="#modalKontak" data-judul="Ubah Kontak"
-                                        data-aksi="<?= site_url('kontak/perbarui/' . $k['id_perusahaan']) ?>"
+                                        data-aksi="<?= site_url('kontak/perbarui/' . $idK) ?>"
                                         data-kontak="<?= esc(json_encode($jsonRow), 'attr') ?>">
                                         <i class="fa fa-pencil"></i>
                                     </button>
 
-                                    <form action="<?= site_url('kontak/hapus/' . $k['id_perusahaan']) ?>" method="post"
+                                    <form action="<?= site_url('kontak/hapus/' . $idK) ?>" method="post"
                                         onsubmit="return confirm('Hapus kontak ini?')" style="margin:0">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="kp-icon-btn is-red" title="Hapus kontak"><i
@@ -1208,7 +504,6 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 <p class="text-muted" style="margin-bottom: 20px;">Silakan pilih metode yang ingin Anda gunakan untuk
                     menambahkan kontak baru.</p>
                 <div class="row">
-                    <!-- OPSI 1: GMAPS -->
                     <!-- OPSI 1: GMAPS -->
                     <div class="col-xs-6 col-md-3" style="margin-bottom: 15px;">
                         <a href="<?= site_url('scrapper') ?>" class="btn btn-default btn-block btn-lg">
@@ -1279,7 +574,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                             <select name="kategori_id" id="kategori_id" class="form-control">
                                 <option value="">- Tanpa kategori -</option>
                                 <?php foreach ($daftarKategori as $kat): ?>
-                                    <option value="<?= $kat['id_kategori'] ?>" <?= (string) old('id_kategori') === (string) $kat['id_kategori'] ? 'selected' : '' ?>>
+                                    <option value="<?= $kat['id_kategori'] ?>" <?= (string) old('kategori_id') === (string) $kat['id_kategori'] ? 'selected' : '' ?>>
                                         <?= esc($kat['nama']) ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -1457,17 +752,46 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
     </div>
 </div>
 
+<!-- ============================================== -->
 <!-- MODAL DETAIL -->
+<!-- ============================================== -->
 <div class="modal fade kp-modal" id="modalCompanyDetail" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span
                         aria-hidden="true">&times;</span></button>
-                <h4 class="modal-title" id="modalCompanyTitle">Detail Perusahaan</h4>
+                <h4 class="modal-title"><i class="fa fa-building-o"></i> <span id="modalCompanyTitle">Detail Perusahaan</span></h4>
             </div>
             <div class="modal-body" id="modalCompanyBody"></div>
             <div class="modal-footer">
+                <button type="button" class="btn kp-btn kp-btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- MODAL DAFTAR EMAIL / NO HP / WEBSITE (muncul bila data lebih dari satu) -->
+<!-- ============================================== -->
+<div class="modal fade kp-modal" id="modalDaftarKontak" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span
+                        aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-list" id="modalDaftarIkon"></i> <span id="modalDaftarJudul">Daftar</span></h4>
+                <div class="kp-small" id="modalDaftarSub" style="margin-top:2px"></div>
+            </div>
+            <div class="modal-body">
+                <div class="kp-info" id="modalDaftarInfo" style="display:none"></div>
+                <div id="modalDaftarPesan"></div>
+                <div id="modalDaftarBody" style="max-height:55vh;overflow-y:auto"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn kp-btn kp-btn-primary" id="btnSimpanPilihan" style="display:none" disabled>
+                    <i class="fa fa-floppy-o"></i> Simpan perubahan
+                </button>
                 <button type="button" class="btn kp-btn kp-btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>
@@ -1537,6 +861,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
     </div>
 </div>
 
+<!-- MODAL ANALISIS AI -->
 <div class="modal fade kp-modal" id="modalAnalisis" tabindex="-1" role="dialog" data-backdrop="static"
     data-keyboard="false">
     <div class="modal-dialog" role="document">
@@ -1573,6 +898,21 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
 
 <?= $this->section('scripts') ?>
 <script>
+    // Data email / no HP / website per baris di halaman ini (untuk tombol "+N" di tabel)
+    var RELASI = <?php
+        $relasiJs = [];
+        foreach ($kontak as $kRow) {
+            $relasiJs[(int) $kRow['id_perusahaan']] = [
+                'nama'     => $kRow['nama_perusahaan'] ?? ($kRow['nama'] ?? ''),
+                'emails'   => $kRow['emails'] ?? [],
+                'phones'   => $kRow['telepon'] ?? [],
+                'websites' => $kRow['websites'] ?? [],
+            ];
+        }
+        echo json_encode($relasiJs ?: new stdClass(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+    ?>;
+    var DETAIL_AKTIF = null; // data relasi milik modal detail yang sedang terbuka
+
     $(function() {
         var $modal = $('#modalKontak');
         var fields = [
@@ -1614,6 +954,21 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         <?php endif; ?>
     });
 
+    // ---------- Modal bertumpuk (modal daftar di atas modal detail) ----------
+    $(document).on('show.bs.modal', '.modal', function() {
+        var z = 1050 + (10 * $('.modal:visible').length);
+        $(this).css('z-index', z);
+        setTimeout(function() {
+            $('.modal-backdrop').not('.modal-stack').css('z-index', z - 1).addClass('modal-stack');
+        }, 0);
+    });
+    $(document).on('hidden.bs.modal', '.modal', function() {
+        // Bootstrap 3 menghapus 'modal-open' saat salah satu modal tertutup; kembalikan bila masih ada modal terbuka
+        if ($('.modal:visible').length) {
+            $(document.body).addClass('modal-open');
+        }
+    });
+
     var BASE = '<?= site_url('kontak') ?>';
     var csrfTokenName = '<?= csrf_token() ?>';
     var csrfHash = '<?= csrf_hash() ?>';
@@ -1628,10 +983,33 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
             .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
-    function postData(extra) {
+    function postData() {
         var fd = new FormData();
         fd.append(csrfTokenName, csrfHash);
         return fd;
+    }
+
+    // ---------- Pembantu tampilan ----------
+    function kosong(v) {
+        return v === null || v === undefined || String(v).trim() === '';
+    }
+
+    function nilai(v) {
+        return kosong(v) ? '-' : esc(v);
+    }
+
+    // Hanya http/https yang dijadikan link (mencegah link berbahaya dari data impor)
+    function linkAman(u) {
+        u = String(u || '').trim();
+        if (!u || u === '-') return '';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        return /^https?:\/\/[^\s]+$/i.test(u) ? u : '';
+    }
+
+    function tautan(u, teks) {
+        if (kosong(u)) return '-';
+        var h = linkAman(u);
+        return h ? '<a href="' + esc(h) + '" target="_blank" rel="noopener">' + esc(teks || u) + '</a>' : esc(u);
     }
 
     // ---------- Pilih & hapus massal ----------
@@ -1681,79 +1059,379 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
             });
     }
 
-    // ---------- Detail ----------
-    function parseProduk(text) {
-        var out = '<ol style="margin:0;padding-left:18px">';
-        text.split('\n').forEach(function(line) {
-            line = line.replace(/^\d+[\.\)]\s*/, '').trim();
-            if (!line) return;
-            var parts = line.split(/\s+[–—\-]\s+/);
-            var nama = parts[0].trim();
-            var brand = parts.length > 1 ? parts[parts.length - 1].trim() : '';
-            var brandOk = brand && brand.length <= 25 && brand.split(/\s+/).length <= 3 && !/[.!?]$/.test(brand);
-            out += '<li style="margin-bottom:4px"><strong>' + esc(nama) + '</strong>' +
-                (brandOk ? ' <span class="kp-badge kp-badge-primary"><i class="fa fa-tag"></i> ' + esc(brand) + '</span>' : '') + '</li>';
-        });
-        return out + '</ol>';
+    // ==================================================================
+    // DAFTAR EMAIL / NO HP / WEBSITE
+    // ==================================================================
+    var JENIS = {
+        email: {
+            judul: 'Daftar Email',
+            ikon: 'fa-envelope-o'
+        },
+        telepon: {
+            judul: 'Daftar No HP',
+            ikon: 'fa-phone'
+        },
+        website: {
+            judul: 'Daftar Website',
+            ikon: 'fa-globe'
+        }
+    };
+
+    // Teks nilai sesuai jenisnya (email & telepon = teks, website = link)
+    function nilaiKontak(jenis, it) {
+        if (jenis === 'website') {
+            return tautan(it.nilai, it.host || it.nilai);
+        }
+        return esc(it.nilai);
     }
 
+    function badgeStatusEmail(s) {
+        if (s === 'terdaftar') return ' <span class="kp-badge kp-badge-success"><i class="fa fa-check"></i> Terdaftar</span>';
+        if (s === 'tidak_terdaftar') return ' <span class="kp-badge kp-badge-danger"><i class="fa fa-times"></i> Tidak terdaftar</span>';
+        return '';
+    }
+
+    function badgeStatusEmailTabel(s, detail) {
+        if (s === 'terdaftar') return '<span class="kp-badge kp-badge-success" title="' + esc(detail) + '"><i class="fa fa-check"></i> Terdaftar</span>';
+        if (s === 'tidak_terdaftar') return '<span class="kp-badge kp-badge-danger" title="' + esc(detail) + '"><i class="fa fa-times"></i> Tidak Terdaftar</span>';
+        return '<span class="kp-badge kp-badge-warning"><i class="fa fa-clock-o"></i> Belum Dicek</span>';
+    }
+
+    function tampilToast(pesan, tipe) {
+        var $t = $('<div class="kp-toast' + (tipe === 'gagal' ? ' is-error' : '') + '"></div>').text(pesan).appendTo('body');
+        setTimeout(function() {
+            $t.fadeOut(300, function() {
+                $t.remove();
+            });
+        }, 3200);
+    }
+
+    var LIST_CTX = null; // {jenis, id, nama, utama} untuk modal daftar yang sedang terbuka
+    var LABEL_SIMPAN = '<i class="fa fa-floppy-o"></i> Simpan perubahan';
+
+    // Buka modal berisi semua data (dipanggil bila data lebih dari satu)
+    function bukaDaftarKontak(jenis, namaPerusahaan, items, idPerusahaan) {
+        var cfg = JENIS[jenis] || JENIS.email;
+        items = items || [];
+
+        var utama = '';
+        items.forEach(function(it) {
+            if (it.utama) utama = String(it.nilai).toLowerCase();
+        });
+        LIST_CTX = {
+            jenis: jenis,
+            id: idPerusahaan,
+            nama: namaPerusahaan,
+            utama: utama
+        };
+
+        $('#modalDaftarJudul').text(cfg.judul + ' (' + items.length + ')');
+        $('#modalDaftarIkon').attr('class', 'fa ' + cfg.ikon);
+        $('#modalDaftarSub').text(namaPerusahaan || '');
+        $('#modalDaftarPesan').empty();
+
+        var $info = $('#modalDaftarInfo'),
+            $simpan = $('#btnSimpanPilihan');
+        if (jenis === 'email') {
+            $info.html('<i class="fa fa-info-circle"></i> Centang email yang ingin <strong>dipakai di kontak</strong>, lalu klik <strong>Simpan perubahan</strong>.').show();
+            $simpan.show().prop('disabled', true).html(LABEL_SIMPAN);
+        } else if (jenis === 'website') {
+            $info.html(utama ?
+                '<i class="fa fa-info-circle"></i> Klik <strong>Buka</strong> untuk memeriksa tiap website satu per satu. Centang website yang ingin <strong>dipakai di kontak</strong>, lalu klik <strong>Simpan perubahan</strong>.' :
+                '<i class="fa fa-info-circle"></i> Kontak ini menyimpan beberapa website dalam satu kolom. Klik <strong>Buka</strong> untuk memeriksa tiap website satu per satu, lalu centang satu yang ingin <strong>dipakai di kontak</strong> (yang lain tetap tersimpan di daftar) dan klik <strong>Simpan perubahan</strong>.').show();
+            $simpan.show().prop('disabled', true).html(LABEL_SIMPAN);
+        } else {
+            $info.hide();
+            $simpan.hide();
+        }
+
+        var html = '<table class="ls-table"><tbody>';
+        items.forEach(function(it, i) {
+            var salin = '<button type="button" class="kp-icon-btn btn-salin" data-salin="' + esc(it.nilai) + '" title="Salin"><i class="fa fa-clipboard"></i></button>';
+            var aksi = salin;
+            var awal;
+
+            if (jenis === 'email' || jenis === 'website') {
+                // Centang untuk memilih email / website yang dipakai di kontak
+                awal = '<input type="checkbox" class="ls-chk chk-pakai" value="' + esc(it.nilai) + '"' + (it.utama ? ' checked' : '') + ' title="Pakai di kontak">';
+            } else {
+                awal = '<span class="ls-no">' + (i + 1) + '</span>';
+            }
+
+            if (jenis === 'telepon') {
+                var wa = String(it.normal || '').replace(/\D/g, '');
+                if (wa) {
+                    aksi = '<a class="kp-icon-btn is-green" href="https://wa.me/' + wa + '" target="_blank" rel="noopener" title="Buka WhatsApp"><i class="fa fa-whatsapp"></i></a> ' + salin;
+                }
+            } else if (jenis === 'website') {
+                var h = linkAman(it.nilai);
+                if (h) {
+                    aksi = '<a class="btn kp-btn-outline-primary ls-btn-buka" href="' + esc(h) + '" target="_blank" rel="noopener" title="Buka website di tab baru"><i class="fa fa-external-link"></i> Buka</a> ' + salin;
+                }
+            }
+
+            var sub = [];
+            if (!kosong(it.label)) sub.push(esc(it.label));
+            if (jenis === 'website' && linkAman(it.nilai) && esc(it.nilai) !== esc(it.host)) sub.push(esc(it.nilai));
+
+            html += '<tr class="' + (it.utama ? 'is-utama' : '') + '"><td style="width:36px;text-align:center">' + awal + '</td><td>' +
+                '<div class="ls-val">' + nilaiKontak(jenis, it) +
+                (it.utama ? ' <span class="kp-badge kp-badge-primary">' + (jenis === 'telepon' ? 'Utama' : 'Dipakai di kontak') + '</span>' : '') +
+                (jenis === 'email' ? badgeStatusEmail(it.status) : '') + '</div>' +
+                (sub.length ? '<div class="ls-sub">' + sub.join(' · ') + '</div>' : '') +
+                '</td><td class="ls-act" style="width:' + (jenis === 'website' ? '140' : '82') + 'px">' + aksi + '</td></tr>';
+        });
+        html += '</tbody></table>';
+
+        $('#modalDaftarBody').html(items.length ? html : '<div class="kp-empty">Tidak ada data.</div>');
+        $('#modalDaftarKontak').modal('show');
+    }
+
+    // Tombol "+N" (di tabel maupun di modal detail)
+    $(document).on('click', '.btn-lihat-daftar', function() {
+        var d = this.dataset;
+        var src = d.src === 'detail' ? DETAIL_AKTIF : RELASI[d.id];
+        if (!src) return;
+        var peta = {
+            email: src.emails,
+            telepon: src.phones,
+            website: src.websites
+        };
+        bukaDaftarKontak(d.jenis, src.nama, peta[d.jenis] || [], d.src === 'detail' ? src.id : d.id);
+    });
+
+    // Centang email: hanya satu yang boleh terpilih (seperti pilihan tunggal)
+    $(document).on('change', '.chk-pakai', function() {
+        var $semua = $('.chk-pakai');
+        if (this.checked) {
+            $semua.not(this).prop('checked', false);
+        } else if (LIST_CTX && LIST_CTX.utama) {
+            // Tidak boleh kosong: kembalikan ke email yang sedang dipakai
+            $semua.filter(function() {
+                return String(this.value).toLowerCase() === LIST_CTX.utama;
+            }).prop('checked', true);
+        }
+        var pilih = $semua.filter(':checked').val();
+        $('#btnSimpanPilihan').prop('disabled', !pilih || String(pilih).toLowerCase() === (LIST_CTX ? LIST_CTX.utama : ''));
+    });
+
+    function hostJs(u) {
+        try {
+            return new URL(linkAman(u)).hostname.replace(/^www\./, '').toLowerCase();
+        } catch (e) {
+            return String(u || '').toLowerCase();
+        }
+    }
+
+    // Tandai satu item sebagai "utama" pada daftar (kunci dibandingkan lewat fungsi kunciFn)
+    function tandaiUtama(arr, kunci, kunciFn) {
+        var terpilih = null;
+        arr.forEach(function(it) {
+            it.utama = kunciFn(it.nilai) === kunci;
+            it.dipakai = it.utama ? 1 : 0;
+            if (it.utama) terpilih = it;
+        });
+        arr.sort(function(a, b) {
+            return (b.utama ? 1 : 0) - (a.utama ? 1 : 0);
+        });
+        return terpilih;
+    }
+
+    function perbaruiDataForm($tr, kolom, nilaiBaru) {
+        var $edit = $tr.find('[data-target="#modalKontak"]');
+        if ($edit.length) {
+            var dk = $edit.data('kontak') || {};
+            dk[kolom] = nilaiBaru;
+            $edit.data('kontak', dk);
+        }
+    }
+
+    // Terapkan email baru ke tabel, data tersimpan di halaman, dan kartu detail
+    function terapkanEmailUtama(id, email) {
+        var kunci = String(email).toLowerCase();
+        var lower = function(v) {
+            return String(v).toLowerCase();
+        };
+        var terpilih = null;
+        if (RELASI[id]) terpilih = tandaiUtama(RELASI[id].emails, kunci, lower) || terpilih;
+        var detailAktif = DETAIL_AKTIF && String(DETAIL_AKTIF.id) === String(id);
+        if (detailAktif) terpilih = tandaiUtama(DETAIL_AKTIF.emails, kunci, lower) || terpilih;
+
+        var $tr = $('tr[data-id="' + id + '"]');
+        $tr.find('.js-email-utama').text(email).closest('.kp-line').attr('title', email);
+        $tr.find('.js-status-email').html(badgeStatusEmailTabel(terpilih ? terpilih.status : null, terpilih ? terpilih.detail : ''));
+        perbaruiDataForm($tr, 'email', email);
+
+        if (detailAktif) {
+            $('#kartu-email').replaceWith(kartuKontak('fa-envelope-o', 'Email', 'email', DETAIL_AKTIF.emails));
+        }
+    }
+
+    // Terapkan website baru ke tabel, data tersimpan di halaman, dan kartu detail
+    function terapkanWebsiteUtama(id, url) {
+        var kunci = hostJs(url);
+        if (RELASI[id]) tandaiUtama(RELASI[id].websites, kunci, hostJs);
+        var detailAktif = DETAIL_AKTIF && String(DETAIL_AKTIF.id) === String(id);
+        if (detailAktif) tandaiUtama(DETAIL_AKTIF.websites, kunci, hostJs);
+
+        var $tr = $('tr[data-id="' + id + '"]');
+        var h = linkAman(url);
+        $tr.find('.js-web-link').attr('href', h).attr('title', url);
+        perbaruiDataForm($tr, 'website', url);
+
+        if (detailAktif) {
+            $('#kartu-website').replaceWith(kartuKontak('fa-globe', 'Website', 'website', DETAIL_AKTIF.websites));
+        }
+    }
+
+    // Simpan perubahan email / website yang dipakai di kontak
+    $(document).on('click', '#btnSimpanPilihan', function() {
+        if (!LIST_CTX || (LIST_CTX.jenis !== 'email' && LIST_CTX.jenis !== 'website')) return;
+        var jenis = LIST_CTX.jenis;
+        var pilih = $('.chk-pakai:checked').val();
+        if (!pilih) return;
+
+        var $btn = $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Menyimpan...');
+        var $pesan = $('#modalDaftarPesan').empty();
+
+        var body = new URLSearchParams();
+        body.append('id_perusahaan', LIST_CTX.id);
+        body.append(jenis === 'email' ? 'email' : 'website', pilih);
+        body.append(csrfTokenName, csrfHash);
+
+        fetch(BASE + (jenis === 'email' ? '/ubah-email' : '/ubah-website'), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: body
+            })
+            .then(function(r) {
+                return r.json().catch(function() {
+                    throw new Error('Server mengembalikan status ' + r.status + ' (bukan JSON).');
+                });
+            })
+            .then(function(res) {
+                updateCsrf(res);
+                if (!res.success) {
+                    $pesan.html('<div class="alert alert-danger kp-alert" style="font-size:13px">' + esc(res.message || 'Gagal menyimpan perubahan.') + '</div>');
+                    $btn.prop('disabled', false).html(LABEL_SIMPAN);
+                    return;
+                }
+                if (jenis === 'email') {
+                    terapkanEmailUtama(LIST_CTX.id, res.email || pilih);
+                } else {
+                    terapkanWebsiteUtama(LIST_CTX.id, res.website || pilih);
+                }
+                $('#modalDaftarKontak').modal('hide');
+                tampilToast(res.message || 'Perubahan berhasil disimpan.');
+            })
+            .catch(function(e) {
+                $pesan.html('<div class="alert alert-danger kp-alert" style="font-size:13px">' + esc(e.message || 'Kesalahan jaringan.') + '</div>');
+                $btn.prop('disabled', false).html(LABEL_SIMPAN);
+            });
+    });
+
+    // Tombol salin
+    $(document).on('click', '.btn-salin', function() {
+        var teks = this.dataset.salin || '';
+        var $ikon = $(this).find('i');
+
+        function sukses() {
+            $ikon.attr('class', 'fa fa-check');
+            setTimeout(function() {
+                $ikon.attr('class', 'fa fa-clipboard');
+            }, 1200);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(teks).then(sukses);
+        } else {
+            var ta = document.createElement('textarea');
+            ta.value = teks;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                sukses();
+            } catch (e) {}
+            document.body.removeChild(ta);
+        }
+    });
+
+    // ==================================================================
+    // MODAL DETAIL
+    // ==================================================================
+    function labelStatusAnalisis(s) {
+        var peta = {
+            sukses: ['kp-badge-success', 'Sukses AI'],
+            manual: ['kp-badge-info', 'Koreksi manual'],
+            gagal: ['kp-badge-danger', 'Gagal dianalisis'],
+            belum_dianalisis: ['kp-badge-warning', 'Belum dianalisis']
+        };
+        var p = peta[s] || ['', s || '-'];
+        return '<span class="kp-badge ' + p[0] + '">' + esc(p[1]) + '</span>';
+    }
+
+    // Kartu kontak: tampilkan 1 nilai utama, tombol "+N lainnya" bila data lebih dari satu
+    function kartuKontak(ikon, judul, jenis, items) {
+        items = items || [];
+        var isi = items.length ? nilaiKontak(jenis, items[0]) : '<span class="kp-muted">-</span>';
+        if (jenis === 'website' && items.length && linkAman(items[0].nilai)) {
+            isi += ' <a class="kp-more" href="' + esc(linkAman(items[0].nilai)) + '" target="_blank" rel="noopener" title="Buka website"><i class="fa fa-external-link"></i> Buka</a>';
+        }
+        var kaki = '';
+        if (items.length > 1) {
+            kaki = '<div class="dt-contact-foot"><button type="button" class="kp-more btn-lihat-daftar" data-src="detail" data-jenis="' + jenis + '">' +
+                '<i class="fa fa-list"></i> +' + (items.length - 1) + ' lainnya</button></div>';
+            if (jenis === 'website' && !items.some(function(x) {
+                    return x.utama;
+                })) {
+                kaki += '<div class="kp-small" style="margin-top:4px">Ada beberapa website, pilih yang dipakai di kontak.</div>';
+            }
+        }
+        return '<div class="col-md-4" id="kartu-' + jenis + '"><div class="dt-contact">' +
+            '<div class="dt-contact-head"><i class="fa ' + ikon + '"></i> ' + esc(judul) + '</div>' +
+            '<div class="dt-contact-val">' + isi + '</div>' + kaki + '</div></div>';
+    }
+
+    function kolomDetail(label, isiHtml, penuh) {
+        return '<div class="' + (penuh ? 'col-md-12' : 'col-md-6') + ' dt-kv">' +
+            '<span class="kp-label">' + esc(label) + '</span><div class="dt-v">' + isiHtml + '</div></div>';
+    }
+
+    function bagianDetail(ikon, judul, isiHtml) {
+        return '<div class="col-md-12 dt-sec"><div class="dt-sec-title"><i class="fa ' + ikon + '"></i> ' + judul + '</div>' + isiHtml + '</div>';
+    }
+
+    function blokTeks(v, kosongTeks) {
+        if (kosong(v)) return '<em class="kp-muted">' + esc(kosongTeks) + '</em>';
+        return '<div class="dt-text">' + esc(v) + '</div>';
+    }
+
+    function pertama(obj, kunci) {
+        for (var i = 0; i < kunci.length; i++) {
+            if (!kosong(obj[kunci[i]])) return obj[kunci[i]];
+        }
+        return null;
+    }
 
     function showCompanyDetail(id) {
         var $body = $('#modalCompanyBody');
+        DETAIL_AKTIF = null;
 
-        // ---------- Pembantu ----------
-        function kosong(v) {
-            return v === null || v === undefined || String(v).trim() === '';
-        }
-
-        function nilai(v) {
-            return kosong(v) ? '-' : esc(v);
-        }
-
-        // Hanya http/https yang dijadikan link (mencegah link berbahaya dari data impor)
-        function linkAman(u) {
-            u = String(u || '').trim();
-            if (!u || u === '-') {
-                return '';
-            }
-            if (!/^https?:\/\//i.test(u)) {
-                u = 'https://' + u;
-            }
-            return /^https?:\/\/[^\s]+$/i.test(u) ? u : '';
-        }
-
-        function tautan(u, teks) {
-            if (kosong(u)) {
-                return '-';
-            }
-            var h = linkAman(u);
-            return h ? '<a href="' + esc(h) + '" target="_blank" rel="noopener">' + esc(teks || u) + '</a>' : esc(u);
-        }
-
-        function kolom(label, isiHtml, penuh) {
-            return '<div class="' + (penuh ? 'col-md-12' : 'col-md-6') + '" style="margin-top:12px">' +
-                '<span class="kp-label">' + esc(label) + '</span><div style="word-break:break-word">' + isiHtml + '</div></div>';
-        }
-
-        // Blok teks panjang: tampil penuh, tidak dipotong
-        function blokTeks(v, kosongTeks) {
-            if (kosong(v)) {
-                return '<em class="kp-muted">' + esc(kosongTeks) + '</em>';
-            }
-            return '<div class="kp-produk" style="max-height:none;overflow:visible;white-space:pre-wrap;word-break:break-word">' + esc(v) + '</div>';
-        }
-
-        function bagian(judul, isiHtml) {
-            return '<div class="col-md-12" style="margin-top:16px;border-top:1px solid #e7e9ed;padding-top:12px">' +
-                '<strong>' + judul + '</strong><div style="margin-top:8px">' + isiHtml + '</div></div>';
-        }
-
-        // ---------- Keadaan awal ----------
         $body.html('<div class="text-center kp-muted" style="padding:24px"><i class="fa fa-spinner fa-spin fa-2x"></i><div style="margin-top:8px">Memuat data...</div></div>');
         $('#modalCompanyTitle').text('Detail Perusahaan');
         $('#modalCompanyDetail').modal('show');
 
-        fetch(BASE + '/detail/' + id)
+        fetch(BASE + '/detail/' + id, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
             .then(function(r) {
                 return r.json();
             })
@@ -1764,132 +1442,147 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 }
 
                 var c = res.company;
+                var emails = res.emails || [];
+                var phones = res.phones || [];
+                var websites = res.websites || [];
+                var produk = res.product_items || [];
+
+                DETAIL_AKTIF = {
+                    id: c.id_perusahaan,
+                    nama: c.nama_perusahaan || c.nama || '',
+                    emails: emails,
+                    phones: phones,
+                    websites: websites
+                };
                 $('#modalCompanyTitle').text(c.nama_perusahaan || 'Detail Perusahaan');
 
-                // Kolom yang ditampilkan berurutan: [kunci, label, penuh]
+                var lokasi = [c.kota_kabupaten, c.provinsi].filter(function(x) {
+                    return !kosong(x);
+                }).join(', ');
+
+                var html = '<div class="row">';
+
+                // ----- Judul ringkas -----
+                html += '<div class="col-md-12"><div class="dt-hero"><div>' +
+                    '<h3>' + esc(c.nama_perusahaan || c.nama || '-') + '</h3>' +
+                    '<div class="dt-meta">' +
+                    (!kosong(c.nama) && c.nama !== c.nama_perusahaan ? '<i class="fa fa-user-o"></i> ' + esc(c.nama) + '&nbsp;&nbsp;' : '') +
+                    (lokasi ? '<i class="fa fa-map-marker"></i> ' + esc(lokasi) : '') + '</div></div>' +
+                    '<div>' + labelStatusAnalisis(c.status_analisis) + '</div></div></div>';
+
+                // ----- Email, No HP, Website (dari tabel masing-masing) -----
+                html += kartuKontak('fa-envelope-o', 'Email', 'email', emails);
+                html += kartuKontak('fa-phone', 'No HP', 'telepon', phones);
+                html += kartuKontak('fa-globe', 'Website', 'website', websites);
+
+                // ----- Informasi umum -----
                 var DAFTAR = [
                     ['nomor_excel', 'Nomor Excel'],
-                    ['nama_perusahaan', 'Nama Perusahaan'],
-                    ['nama', 'Nama Kontak'],
-                    ['email', 'Email'],
-                    ['no_hp', 'No. HP'],
-                    ['nomor', 'Nomor'],
-                    ['kota_kabupaten', 'Kota / Kabupaten'],
-                    ['provinsi', 'Provinsi'],
                     ['main_categories', 'Kategori Utama'],
                     ['sub_categories', 'Sub Kategori'],
                     ['sumber_data', 'Sumber Data'],
-                    ['status_analisis', 'Status Analisis'],
                     ['terakhir_dianalisis', 'Terakhir Dianalisis'],
                     ['wa_status', 'Status WhatsApp'],
                     ['wa_checked_at', 'WhatsApp Dicek Pada'],
                     ['website_status', 'Status Website'],
                     ['website_checked_at', 'Website Dicek Pada'],
-                    ['jumlah_tidak_terkirim', 'Jumlah Tidak Terkirim'],
-                    ['created_at', 'Dibuat Pada'],
-                    ['updated_at', 'Diperbarui Pada'],
-                    ['dibuat_pada', 'Dibuat Pada'],
-                    ['diperbarui_pada', 'Diperbarui Pada']
+                    ['jumlah_tidak_terkirim', 'Jumlah Tidak Terkirim']
                 ];
                 var PENUH = [
                     ['alamat', 'Alamat'],
                     ['keyword', 'Keyword'],
                     ['catatan', 'Catatan']
                 ];
-                // Dirender khusus di bawah / tidak ditampilkan
-                var KHUSUS = ['website', 'maps_url', 'link_catalog', 'company_profile', 'produk_yang_dijual_auto'];
-                var SEMBUNYI = ['id', 'unique_hash', 'password', 'api_key'];
-
+                // Sudah dirender di bagian lain / tidak perlu ditampilkan
                 var dipakai = {};
-                var html = '<div class="row">';
-
-                DAFTAR.forEach(function(d) {
-                    if (!(d[0] in c)) {
-                        return;
-                    }
-                    dipakai[d[0]] = true;
-                    var v = d[0] === 'status_analisis' ?
-                        '<span class="kp-badge kp-badge-primary">' + nilai(c[d[0]]) + '</span>' :
-                        nilai(c[d[0]]);
-                    html += kolom(d[1], v, false);
-                });
-
-                html += kolom('Website', tautan(c.website), false);
-                html += kolom('Link Google Maps', tautan(c.maps_url, 'Buka peta'), false);
-                html += kolom('Link Catalog', tautan(c.link_catalog, 'Buka katalog'), false);
-                KHUSUS.forEach(function(k) {
+                ['id_perusahaan', 'nama', 'nama_perusahaan', 'email', 'no_hp', 'nomor', 'website', 'kota_kabupaten', 'provinsi',
+                    'status_analisis', 'maps_url', 'link_catalog', 'company_profile', 'produk_yang_dijual_auto', 'produk_perusahaan',
+                    'created_at', 'updated_at', 'dibuat_pada', 'diperbarui_pada', 'last_check', 'kategori_id',
+                    'unique_hash', 'password', 'api_key', 'status_email', 'detail_email', 'email_dicek_pada'
+                ].forEach(function(k) {
                     dipakai[k] = true;
                 });
 
-                PENUH.forEach(function(d) {
-                    if (!(d[0] in c)) {
-                        return;
-                    }
+                var umum = '';
+                DAFTAR.forEach(function(d) {
                     dipakai[d[0]] = true;
-                    html += kolom(d[1], kosong(c[d[0]]) ? '-' : '<div style="white-space:pre-wrap">' + esc(c[d[0]]) + '</div>', true);
+                    if (!(d[0] in c) || kosong(c[d[0]])) return;
+                    umum += kolomDetail(d[1], nilai(c[d[0]]), false);
                 });
+                umum += kolomDetail('Link Google Maps', tautan(c.maps_url, 'Buka peta'), false);
+                umum += kolomDetail('Link Catalog', tautan(c.link_catalog, 'Buka katalog'), false);
+                PENUH.forEach(function(d) {
+                    dipakai[d[0]] = true;
+                    if (!(d[0] in c) || kosong(c[d[0]])) return;
+                    umum += kolomDetail(d[1], '<div style="white-space:pre-wrap">' + esc(c[d[0]]) + '</div>', true);
+                });
+                var dibuat = pertama(c, ['created_at', 'dibuat_pada']);
+                var diubah = pertama(c, ['updated_at', 'diperbarui_pada']);
+                if (dibuat) umum += kolomDetail('Dibuat Pada', esc(dibuat), false);
+                if (diubah) umum += kolomDetail('Diperbarui Pada', esc(diubah), false);
+                html += bagianDetail('fa-info-circle', 'Informasi Umum', '<div class="row">' + umum + '</div>');
 
-                // Profil lengkap
-                html += bagian('Company Profile', blokTeks(c.company_profile, 'Tidak ada company profile.'));
+                // ----- Company profile -----
+                html += bagianDetail('fa-id-card-o', 'Company Profile', blokTeks(c.company_profile, 'Tidak ada company profile.'));
 
-                // Produk hasil AI (teks)
-                var produk = '<em class="kp-muted">Belum ada produk yang dianalisis.</em>';
-                if (!kosong(c.produk_yang_dijual_auto)) {
-                    produk = (typeof parseProduk === 'function') ?
-                        parseProduk(c.produk_yang_dijual_auto) :
-                        blokTeks(c.produk_yang_dijual_auto, '');
-                }
-                html += bagian('Hasil Produk Yang Dijual (Auto)', produk);
-
-                // Daftar produk tersimpan (tabel)
-                if (res.products && res.products.length) {
-                    var tabel = '<div class="table-responsive"><table class="table table-bordered table-condensed" style="margin-bottom:0">' +
-                        '<thead><tr><th style="width:40px">#</th><th>Nama (Indonesia)</th><th>Nama (English)</th><th>Merek</th></tr></thead><tbody>';
-                    res.products.forEach(function(p, i) {
-                        tabel += '<tr><td>' + (i + 1) + '</td><td>' + nilai(p.nama_produk_id) + '</td><td>' + nilai(p.nama_produk_en) + '</td><td>' + nilai(p.brand) + '</td></tr>';
+                // ----- Produk (dari tabel produk; cadangan: ringkasan hasil AI) -----
+                var merekById = {};
+                (res.products || []).forEach(function(p) {
+                    if (p && p.id_produk_perusahaan) merekById[p.id_produk_perusahaan] = p.brand;
+                });
+                var isiProduk = '<em class="kp-muted">Belum ada produk yang dianalisis.</em>';
+                if (produk.length) {
+                    var dariRingkasan = produk[0].asal === 'ringkasan';
+                    isiProduk = '<div class="table-responsive"><table class="table table-bordered table-condensed" style="margin-bottom:0">' +
+                        '<thead><tr><th style="width:40px">#</th><th>Nama Produk</th><th>English</th><th>Merek</th><th>MOQ</th><th>Harga EXW</th></tr></thead><tbody>';
+                    produk.forEach(function(p, i) {
+                        isiProduk += '<tr><td>' + (i + 1) + '</td><td>' + nilai(p.nama) + '</td><td>' + nilai(p.nama_en) +
+                            '</td><td>' + nilai(merekById[p.id]) + '</td><td>' + nilai(p.moq) + '</td><td>' + nilai(p.harga_exw) + '</td></tr>';
                     });
-                    tabel += '</tbody></table></div>';
-                    html += bagian('Daftar Produk Tersimpan (' + res.products.length + ')', tabel);
+                    isiProduk += '</tbody></table></div>';
+                    if (dariRingkasan) {
+                        isiProduk += '<div class="kp-small" style="margin-top:6px"><i class="fa fa-magic"></i> Diambil dari ringkasan hasil analisis (tabel produk masih kosong).</div>';
+                    }
                 }
+                html += bagianDetail('fa-cubes', 'Produk (' + produk.length + ')', isiProduk);
 
-                // Data lain pada baris perusahaan yang belum tampil di atas (kolom baru otomatis ikut)
+                // ----- Data lain yang belum tampil (kolom baru otomatis ikut) -----
                 var lain = '';
                 Object.keys(c).forEach(function(k) {
-                    if (dipakai[k] || SEMBUNYI.indexOf(k) !== -1 || kosong(c[k])) {
-                        return;
-                    }
-                    lain += '<tr><td style="width:35%"><span class="kp-label">' + esc(k) + '</span></td><td style="word-break:break-word">' + esc(c[k]) + '</td></tr>';
+                    if (dipakai[k] || kosong(c[k])) return;
+                    lain += '<tr><td style="width:35%"><span class="kp-label" style="margin:0">' + esc(k) + '</span></td><td style="word-break:break-word">' + esc(c[k]) + '</td></tr>';
                 });
                 if (lain) {
-                    html += bagian('Data Lainnya', '<div class="table-responsive"><table class="table table-bordered table-condensed" style="margin-bottom:0"><tbody>' + lain + '</tbody></table></div>');
+                    html += bagianDetail('fa-th-list', 'Data Lainnya',
+                        '<div class="table-responsive"><table class="table table-bordered table-condensed" style="margin-bottom:0"><tbody>' + lain + '</tbody></table></div>');
                 }
 
-                // Riwayat analisis
+                // ----- Riwayat analisis -----
                 if (res.history && res.history.length) {
                     var riwayat = res.history.map(function(h) {
-                        var baris = Object.keys(h).filter(function(k) {
-                            return SEMBUNYI.indexOf(k) === -1 && !kosong(h[k]);
-                        }).map(function(k) {
-                            return '<div><span class="kp-label">' + esc(k) + '</span>: ' + esc(h[k]) + '</div>';
-                        }).join('');
-                        return '<div style="padding:6px 0;border-top:1px solid #eef0f2;font-size:13px;word-break:break-word">' + baris + '</div>';
+                        var ok = h.status === 'sukses';
+                        return '<div class="dt-hist"><div style="display:flex;justify-content:space-between;gap:8px">' +
+                            '<span class="kp-muted">' + nilai(h.waktu_analisis) + '</span>' +
+                            '<span class="kp-badge ' + (ok ? 'kp-badge-success' : 'kp-badge-danger') + '">' + (ok ? 'Sukses' : 'Gagal') + '</span></div>' +
+                            (!kosong(h.confidence) ? '<div class="kp-small">Confidence: ' + esc(h.confidence) + '</div>' : '') +
+                            (!kosong(h.pesan_error) ? '<div class="text-danger">' + esc(h.pesan_error) + '</div>' : '') + '</div>';
                     }).join('');
-                    html += bagian('Riwayat Analisis (' + res.history.length + ')', riwayat);
+                    html += bagianDetail('fa-history', 'Riwayat Analisis (' + res.history.length + ')', riwayat);
                 }
 
-                // Sumber informasi
+                // ----- Sumber informasi -----
                 var sumber = '<span class="kp-muted kp-small">Belum ada riwayat pengambilan sumber.</span>';
                 if (res.sources && res.sources.length) {
                     sumber = res.sources.map(function(s) {
                         var ok = s.status_pengambilan === 'sukses';
-                        return '<div style="padding:6px 0;border-top:1px solid #eef0f2;font-size:13px">' +
+                        return '<div class="dt-hist">' +
                             '<div style="display:flex;justify-content:space-between"><strong>' + esc((s.jenis_sumber || '').toUpperCase()) + '</strong>' +
                             '<span class="kp-badge ' + (ok ? 'kp-badge-success' : 'kp-badge-danger') + '">' + (ok ? 'Sukses' : 'Gagal') + '</span></div>' +
                             (s.url_sumber ? '<div class="kp-muted" style="word-break:break-all">' + tautan(s.url_sumber) + '</div>' : '') +
                             (s.pesan_error ? '<div class="text-danger">' + esc(s.pesan_error) + '</div>' : '') + '</div>';
                     }).join('');
                 }
-                html += bagian('Status Sumber Informasi', sumber);
+                html += bagianDetail('fa-link', 'Status Sumber Informasi', sumber);
 
                 html += '</div>';
                 $body.html(html);
@@ -2069,8 +1762,6 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
         $('#modalImportResultFooter').html(footer);
         $('#modalImportResult').modal('show');
     }
-
-
 
     // ---------- Analisis AI per kontak ----------
     function azSet(state, title, sub, detailHtml) {

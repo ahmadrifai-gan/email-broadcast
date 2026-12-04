@@ -30,6 +30,8 @@ $routes->group('kontak', static function ($routes) {
     $routes->post('import-all',           'KontakController::importAll');
     $routes->post('cek-email/(:num)', 'KontakController::cekEmail/$1');
     $routes->get('cek-semua-email', 'KontakController::cekSemuaEmail');
+    $routes->post('ubah-email',   'KontakController::ubahEmailUtama');
+    $routes->post('ubah-website', 'KontakController::ubahWebsiteUtama');
 });
 
 $routes->group('template-email', ['namespace' => 'App\Controllers'], function ($routes) {

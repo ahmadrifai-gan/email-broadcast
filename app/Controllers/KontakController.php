@@ -3,9 +3,9 @@
 namespace App\Controllers;
 
 use App\Models\KategoriKontakModel;
+use App\Models\KontakModel;
 use App\Models\PerusahaanModel;
 use App\Models\ProdukPerusahaanModel;
-use App\Models\RiwayatAnalisisModel;
 use App\Models\SumberAnalisisModel;
 use App\Models\SupplierModel;
 use App\Models\SupplierProductModel;
@@ -38,6 +38,11 @@ class KontakController extends BaseController
             ->join($tabelKategori, "{$tabelKategori}.id_kategori = tb_perusahaan.kategori_id", 'left');
 
         if ($cari !== '') {
+            $db     = \Config\Database::connect();
+            $q      = $db->escape('%' . $cari . '%');
+            $normal = KontakModel::normalNomor($cari);
+            $qNomor = strlen($normal) >= 3 ? $db->escape('%' . $normal . '%') : null;
+
             $kontakModel->groupStart()
                 ->like('tb_perusahaan.nama', $cari)
                 ->orLike('tb_perusahaan.nama_perusahaan', $cari)
@@ -48,6 +53,12 @@ class KontakController extends BaseController
                 ->orLike('tb_perusahaan.main_categories', $cari)
                 ->orLike('tb_perusahaan.sub_categories', $cari)
                 ->orLike('tb_perusahaan.website', $cari)
+                ->orLike('tb_perusahaan.produk_yang_dijual_auto', $cari)
+                // cari juga di tabel email / no HP / website / produk masing-masing
+                ->orWhere("EXISTS (SELECT 1 FROM tb_email_perusahaan x WHERE x.id_perusahaan = tb_perusahaan.id_perusahaan AND (x.email LIKE {$q} OR x.label LIKE {$q}))", null, false)
+                ->orWhere("EXISTS (SELECT 1 FROM tb_kontak_perusahaan x WHERE x.id_perusahaan = tb_perusahaan.id_perusahaan AND (x.nomor LIKE {$q} OR x.label LIKE {$q}" . ($qNomor !== null ? " OR x.nomor_normal LIKE {$qNomor}" : '') . "))", null, false)
+                ->orWhere("EXISTS (SELECT 1 FROM tb_website_perusahaan x WHERE x.id_perusahaan = tb_perusahaan.id_perusahaan AND (x.url LIKE {$q} OR x.host LIKE {$q}))", null, false)
+                ->orWhere("EXISTS (SELECT 1 FROM tb_produk_perusahaan x WHERE x.id_perusahaan = tb_perusahaan.id_perusahaan AND (x.nama_produk LIKE {$q} OR x.nama_produk_id LIKE {$q} OR x.nama_produk_en LIKE {$q}))", null, false)
                 ->groupEnd();
         }
 
@@ -64,7 +75,14 @@ class KontakController extends BaseController
 
         // Produk terhubung untuk tiap baris (dipakai tombol import ke supplier)
         $produkModel = new ProdukPerusahaanModel();
+        $relasi      = (new KontakModel())->relasiUntuk($kontak); // 4 query untuk semua baris halaman ini
         foreach ($kontak as &$k) {
+            $r = $relasi[(int) $k['id_perusahaan']] ?? [];
+            $k['emails']      = $r['emails']   ?? [];
+            $k['telepon']     = $r['telepon']  ?? [];
+            $k['websites']    = $r['websites'] ?? [];
+            $k['produk_items'] = $r['produk']  ?? [];
+
             try {
                 $k['produk_list'] = $produkModel->getByPerusahaan((int) $k['id_perusahaan']);
             } catch (\Throwable $e) {
@@ -97,7 +115,14 @@ class KontakController extends BaseController
                 ->with('modal_aksi', site_url('kontak/simpan'));
         }
 
-        (new PerusahaanModel())->insert($this->ambilData());
+        $model = new PerusahaanModel();
+        $data  = $this->ambilData();
+        $model->insert($data);
+
+        $idBaru = (int) $model->getInsertID();
+        if ($idBaru > 0) {
+            (new KontakModel())->sinkronDariForm($idBaru, $data);
+        }
 
         return redirect()->to(site_url('kontak'))->with('sukses', 'Kontak berhasil ditambahkan.');
     }
@@ -109,7 +134,8 @@ class KontakController extends BaseController
     {
         $model = new PerusahaanModel();
 
-        if (! $model->find($id)) {
+        $lama = $model->find($id);
+        if (! $lama) {
             return redirect()->to(site_url('kontak'))->with('gagal', 'Kontak tidak ditemukan.');
         }
 
@@ -119,7 +145,9 @@ class KontakController extends BaseController
                 ->with('modal_aksi', site_url('kontak/perbarui/' . $id));
         }
 
-        $model->update($id, $this->ambilData());
+        $data = $this->ambilData();
+        $model->update($id, $data);
+        (new KontakModel())->sinkronDariForm($id, $data, $lama);
 
         return redirect()->to(site_url('kontak'))->with('sukses', 'Kontak berhasil diperbarui.');
     }
@@ -291,6 +319,7 @@ class KontakController extends BaseController
                     if ($perbarui) {
                         $isi = array_filter($data, static fn($v) => $v !== '' && $v !== null);
                         $kontakModel->update($ada['id_perusahaan'], $isi);
+                        (new KontakModel())->sinkronDariForm((int) $ada['id_perusahaan'], $isi);
                         $ubah++;
                     } else {
                         $lewati++;
@@ -301,6 +330,10 @@ class KontakController extends BaseController
 
                 $data['jumlah_tidak_terkirim'] = 0;
                 $kontakModel->insert($data);
+                $idBaru = (int) $kontakModel->getInsertID();
+                if ($idBaru > 0) {
+                    (new KontakModel())->sinkronDariForm($idBaru, $data);
+                }
                 $tambah++;
             } catch (\Throwable $e) {
                 $lewati++;
@@ -355,30 +388,63 @@ class KontakController extends BaseController
     // ==================================================================
 
     /**
-     * Dapatkan detail perusahaan dalam bentuk JSON untuk Modal
+     * Dapatkan detail perusahaan dalam bentuk JSON untuk Modal.
+     * Email, no HP, website, dan produk diambil dari tabelnya masing-masing.
      */
     public function detail($id)
     {
+        $id              = (int) $id;
         $perusahaanModel = new PerusahaanModel();
-        $produkModel     = new ProdukPerusahaanModel();
-        $riwayatModel    = new RiwayatAnalisisModel();
-        $sumberModel     = new SumberAnalisisModel();
 
         $company = $perusahaanModel->find($id);
-        if (!$company) {
+        if (! $company) {
             return $this->response->setStatusCode(404)->setJSON(['error' => 'Perusahaan tidak ditemukan']);
         }
 
-        $products = $produkModel->getByPerusahaan($id);
-        $history  = $riwayatModel->where('perusahaan_id', $id)->orderBy('id', 'DESC')->findAll(5);
-        $sources  = $sumberModel->getByPerusahaan($id);
+        // Email, telepon, website, produk (sudah digabung dengan nilai lama di tb_perusahaan, tanpa duplikat)
+        $relasi = (new KontakModel())->relasiUntuk([$company])[$id]
+            ?? ['emails' => [], 'telepon' => [], 'websites' => [], 'produk' => []];
+
+        $db = \Config\Database::connect();
+
+        // Tiap bagian dibungkus sendiri: gagal di satu bagian tidak membuat seluruh modal kosong
+        try {
+            $products = (new ProdukPerusahaanModel())->getByPerusahaan($id);
+        } catch (\Throwable $e) {
+            log_message('error', 'detail: gagal memuat produk: ' . $e->getMessage());
+            $products = [];
+        }
+
+        // Kolom sebenarnya: id_perusahaan & id_riwayat_analisis (bukan perusahaan_id / id)
+        try {
+            $history = $db->table('riwayat_analisis')
+                ->where('id_perusahaan', $id)
+                ->orderBy('id_riwayat_analisis', 'DESC')
+                ->limit(5)
+                ->get()->getResultArray();
+        } catch (\Throwable $e) {
+            log_message('error', 'detail: gagal memuat riwayat analisis: ' . $e->getMessage());
+            $history = [];
+        }
+
+        try {
+            $sources = (new SumberAnalisisModel())->getByPerusahaan($id);
+        } catch (\Throwable $e) {
+            log_message('error', 'detail: gagal memuat sumber analisis: ' . $e->getMessage());
+            $sources = [];
+        }
 
         return $this->response->setJSON([
-            'success'  => true,
-            'company'  => $company,
-            'products' => $products,
-            'history'  => $history,
-            'sources'  => $sources,
+            'success'      => true,
+            'company'      => $company,
+            'products'     => $products,          // format lama (dipakai tombol import)
+            'history'      => $history,
+            'sources'      => $sources,
+            // Data lengkap dari tabel masing-masing:
+            'emails'       => $relasi['emails'],
+            'phones'       => $relasi['telepon'],
+            'websites'     => $relasi['websites'],
+            'product_items' => $relasi['produk'],
         ]);
     }
 
@@ -392,6 +458,46 @@ class KontakController extends BaseController
 
         return redirect()->to(site_url('kontak'))
             ->with('sukses', 'Data perusahaan berhasil dihapus.');
+    }
+
+    /**
+     * Ganti email yang dipakai di kontak dengan salah satu email lain milik kontak itu.
+     * POST: id_perusahaan, email
+     */
+    public function ubahEmailUtama()
+    {
+        $id    = (int) $this->request->getPost('id_perusahaan');
+        $email = (string) $this->request->getPost('email');
+
+        $hasil = (new KontakModel())->gantiEmailUtama($id, $email);
+
+        return $this->response->setJSON([
+            'success'    => $hasil['ok'],
+            'message'    => $hasil['pesan'],
+            'email'      => $hasil['email'],
+            'csrf_token' => csrf_token(),
+            'csrf_hash'  => csrf_hash(),
+        ]);
+    }
+
+    /**
+     * Ganti website yang dipakai di kontak dengan salah satu website lain milik kontak itu.
+     * POST: id_perusahaan, website
+     */
+    public function ubahWebsiteUtama()
+    {
+        $id      = (int) $this->request->getPost('id_perusahaan');
+        $website = (string) $this->request->getPost('website');
+
+        $hasil = (new KontakModel())->gantiWebsiteUtama($id, $website);
+
+        return $this->response->setJSON([
+            'success'    => $hasil['ok'],
+            'message'    => $hasil['pesan'],
+            'website'    => $hasil['website'],
+            'csrf_token' => csrf_token(),
+            'csrf_hash'  => csrf_hash(),
+        ]);
     }
 
     /**
