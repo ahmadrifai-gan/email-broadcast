@@ -526,11 +526,16 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                         </button>
                     </div>
                     <!-- OPSI 4: EXCEL WEB -->
-                    <div class="col-xs-6 col-md-3" style="margin-bottom: 15px;">
-                        <button type="button" class="btn btn-default btn-block btn-lg" data-dismiss="modal"
-                            data-toggle="modal" data-target="#modalImportWeb">
-                            <i class="fa fa-globe" style="color: #00c0ef; font-size: 24px;"></i><br>Excel Web
-                        </button>
+                     <div class="col-xs-6 col-md-3" style="margin-bottom: 15px;">
+                        <a href="<?= site_url('scrapping?mode=url') ?>" class="btn btn-default btn-block btn-lg">
+                            <i class="fa fa-globe" style="color: #00c0ef; font-size: 24px;"></i><br>Import Web
+                        </a>
+                    </div>
+                    <!-- OPSI 5: pdf -->
+                     <div class="col-xs-6 col-md-3" style="margin-bottom: 15px;">
+                        <a href="<?= site_url('scrapping?mode=pdf') ?>" class="btn btn-default btn-block btn-lg">
+                            <i class="fa fa-file-pdf-o" style="color: #00c0ef; font-size: 24px;"></i><br>Import pdf
+                        </a>
                     </div>
                 </div>
             </div>

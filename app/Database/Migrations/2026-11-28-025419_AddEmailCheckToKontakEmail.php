@@ -30,6 +30,6 @@ class AddEmailCheckToKontakEmail extends Migration
 
     public function down()
     {
-        $this->forge->dropColumn('tb_perusahaan', ['status_email', 'detail_email', 'email_dicek_pada']);
+        $this->forge->dropColumn('kontak_email', ['status_email', 'detail_email', 'email_dicek_pada']);
     }
 }
