@@ -25,8 +25,6 @@
 
 <?= $this->section('content') ?>
 
-<?php /* Notifikasi ditampilkan lewat SweetAlert2 (lihat section scripts) */ ?>
-
 <div class="box box-primary">
     <div class="box-header with-border">
         <h3 class="box-title"><i class="fa fa-globe"></i> Daftar Website <span class="badge bg-yellow" id="cnt">0</span></h3>
@@ -123,7 +121,6 @@ const API_BASE = '<?= base_url('data-kontak/website') ?>';
 const CSRF     = { header: '<?= csrf_header() ?>', hash: '<?= csrf_hash() ?>' };
 const NAMA     = 'Website';
 
-/* DataTables dimuat otomatis bila layout belum menyediakannya */
 const DT_CSS = 'https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap.min.css';
 const DT_JS  = 'https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js';
 const DT_BS  = 'https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap.min.js';
@@ -168,7 +165,6 @@ async function siapkanDataTables() {
     return true;
 }
 
-/* ---------- API (JSON + CSRF) ---------- */
 async function api(path, body) {
     const post = body !== undefined;
     const headers = { 'X-Requested-With': 'XMLHttpRequest' };
@@ -199,7 +195,9 @@ const labelCell = (d, t) => t === 'display' ? (d ? esc(d) : '<span class="text-m
 const checkCell = (d, t) => {
     if (t !== 'display') return d || '';
     if (!d) return '<span class="text-muted">Manual / belum dicek</span>';
-    const days = Math.floor((Date.now() - new Date(String(d).replace(' ', 'T')).getTime()) / 864e5);
+    const ts = new Date(String(d).replace(' ', 'T')).getTime();
+    if (!isFinite(ts)) return '<span class="text-muted" title="' + esc(d) + '">' + esc(d) + '</span>';
+    const days = Math.floor((Date.now() - ts) / 864e5);
     return '<span class="label label-' + (days < 30 ? 'success' : 'default') + '" title="' + esc(d) + '">'
          + (days <= 0 ? 'Hari ini' : days + ' hari lalu') + '</span>';
 };
@@ -212,7 +210,7 @@ const aksiCell = () =>
 
 async function mulai() {
     const $  = window.jQuery;
-    const Sw = await AppSwal.muat();   // SweetAlert2 (null bila gagal dimuat)
+    const Sw = await AppSwal.muat();
 
     AppSwal.flash(<?= json_encode($flashSwal, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>);
 
@@ -220,7 +218,7 @@ async function mulai() {
         if (Sw) Sw.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true, icon: icon, title: title });
     }
     function galat(judul, pesan, ikon) {
-        if (Sw) return Sw.fire(judul, pesan, ikon || 'error');
+        if (Sw) return Sw.fire({ icon: ikon || 'error', title: judul, text: pesan });
         alert(judul + ': ' + pesan);
     }
 
@@ -248,7 +246,8 @@ async function mulai() {
         try {
             const id   = Number($('#fKontak').val() || 0);
             const rows = await api('/data' + (id > 0 ? '?id_perusahaan=' + id : ''));
-            dt.clear().rows.add(rows).draw(false);
+            // FIX: draw() TANPA false → paging otomatis balik ke halaman 1
+            dt.clear().rows.add(rows).draw();
             $('#cnt').text(rows.length.toLocaleString('id-ID'));
         } catch (e) {
             galat('Gagal memuat data', e.message, 'error');
@@ -257,7 +256,7 @@ async function mulai() {
     $('#fKontak').on('change', load);
 
     /* ---------- form tambah / ubah ---------- */
-    let editId = 0;   // 0 = tambah
+    let editId = 0;
 
     function openForm(row) {
         editId = row ? row.id_website : 0;

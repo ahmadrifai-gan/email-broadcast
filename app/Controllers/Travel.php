@@ -341,9 +341,11 @@ class Travel extends Controller
 
                     $insertData = [
                         'nama_perusahaan' => $nama,
-                        'email'           => $email !== '' ? $email : null,
-                        'no_hp'           => $nomor !== '' ? $nomor : null,
-                        'website'         => $website !== '' ? $website : null,
+                        // email di tb_perusahaan bersifat UNIK: bila sudah dipakai perusahaan lain, jangan diisi (tetap masuk tb_email_perusahaan)
+                        'email'           => ($email !== '' && $this->travelModel->where('email', $email)->countAllResults() === 0) ? $email : null,
+                        // no_hp hanya 20 karakter: diisi otomatis dari tb_kontak_perusahaan oleh PerusahaanSync
+                        'no_hp'           => null,
+                        'website'         => $website !== '' ? mb_substr($website, 0, 255) : null,
                         'catatan'         => $alamat !== '' ? $alamat : null,
                         'sub_categories'  => $searchQuery,
                         'sumber_data'     => 'Google Maps',
@@ -369,6 +371,15 @@ class Travel extends Controller
                         }
 
                         $insertId = $this->travelModel->getInsertID();
+
+                        // Isi tb_email_perusahaan, tb_kontak_perusahaan, tb_website_perusahaan lalu ringkasan tb_perusahaan
+                        try {
+                            \App\Libraries\PerusahaanSync::sinkron((int) $insertId, [
+                                'email' => $email, 'no_hp' => $nomor, 'website' => $website,
+                            ], 'Google Maps');
+                        } catch (\Throwable $syncError) {
+                            log_message('error', 'GMAPS SINKRON TABEL ANAK GAGAL id=' . $insertId . ': ' . $syncError->getMessage());
+                        }
                         $dataItem['id'] = $insertId;
                         $newData[] = $dataItem;
                     } catch (\Throwable $dbError) {
@@ -484,7 +495,7 @@ class Travel extends Controller
 
             $items = $this->travelModel
                 ->where('keyword', $keyword)
-                ->orderBy('id', 'DESC')
+                ->orderBy('id_perusahaan', 'DESC')
                 ->findAll();
 
 
@@ -524,7 +535,7 @@ class Travel extends Controller
 
             $items = $this->travelModel
                 ->where('keyword', $keyword)
-                ->orderBy('id', 'DESC')
+                ->orderBy('id_perusahaan', 'DESC')
                 ->findAll();
 
 
@@ -773,7 +784,7 @@ class Travel extends Controller
 
             $uniqueHash = $this->generateUniqueHash($nama, $alamat, $nomor);
 
-            $duplicate = $this->travelModel->where('unique_hash', $uniqueHash)->where('id !=', $id)->first();
+            $duplicate = $this->travelModel->where('unique_hash', $uniqueHash)->where('id_perusahaan !=', $id)->first();
 
             if ($duplicate) {
                 return redirect()->back()->withInput()->with('error', 'Data dengan nama, alamat, dan nomor tersebut sudah ada.');
@@ -800,6 +811,12 @@ class Travel extends Controller
             if (!$updated) {
                 log_message('error', 'TRAVEL UPDATE FAILED: ' . json_encode($this->travelModel->errors(), JSON_UNESCAPED_UNICODE));
                 return redirect()->back()->withInput()->with('error', 'Data gagal diperbarui.');
+            }
+
+            try {
+                \App\Libraries\PerusahaanSync::sinkron($id, ['email' => $email, 'no_hp' => $nomor, 'website' => $website], 'Edit Gmaps');
+            } catch (\Throwable $syncError) {
+                log_message('error', 'GMAPS UPDATE SINKRON GAGAL id=' . $id . ': ' . $syncError->getMessage());
             }
 
             return redirect()->to(site_url('scrapper/edit-data/' . rawurlencode($keyword)))->with('success', 'Data berhasil diperbarui.');
@@ -1155,7 +1172,7 @@ class Travel extends Controller
 
             $data = $this->travelModel
                 ->where('keyword', $keyword)
-                ->orderBy('id', 'DESC')
+                ->orderBy('id_perusahaan', 'DESC')
                 ->findAll();
 
             return $this->response->setStatusCode(200)->setJSON([

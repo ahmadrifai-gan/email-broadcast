@@ -285,7 +285,7 @@ class KontakModel extends Model
             return '62' . substr($d, 1);
         }
         if (strncmp($d, '62', 2) === 0) {
-            return $d;
+            return '62' . ltrim(substr($d, 2), '0');   // 62 0812... => 62812...
         }
         if ($d[0] === '8') {
             return '62' . $d;
@@ -494,15 +494,15 @@ class KontakModel extends Model
 
             $ambil(function () use ($chunk, &$out) {
                 $rows = $this->db->table('tb_produk_perusahaan')
-                    ->select('id_produk_perusahaan, id_perusahaan, nama_produk, nama_produk_id, nama_produk_en, deskripsi, spesifikasi, moq, harga_exw')
-                    ->whereIn('id_perusahaan', $chunk)->orderBy('urutan', 'ASC')->orderBy('id_produk_perusahaan', 'ASC')->get()->getResultArray();
+                    ->select('id_produk_perusahaan, id_perusahaan, nama_produk, deskripsi, spesifikasi, moq, harga_exw')
+                    ->whereIn('id_perusahaan', $chunk)->orderBy('id_produk_perusahaan', 'ASC')->get()->getResultArray();
                 foreach ($rows as $r) {
-                    $nama = trim((string) ($r['nama_produk_id'] ?: ($r['nama_produk_en'] ?: $r['nama_produk'])));
+                    $nama = trim((string) $r['nama_produk']);
                     if ($nama === '') {
                         continue;
                     }
                     $out[(int) $r['id_perusahaan']]['produk'][] = [
-                        'id' => (int) $r['id_produk_perusahaan'], 'nama' => $nama, 'nama_en' => (string) $r['nama_produk_en'],
+                        'id' => (int) $r['id_produk_perusahaan'], 'nama' => $nama, 'nama_en' => '',
                         'deskripsi' => $r['deskripsi'], 'spesifikasi' => $r['spesifikasi'],
                         'moq' => $r['moq'], 'harga_exw' => $r['harga_exw'], 'asal' => 'tabel',
                     ];

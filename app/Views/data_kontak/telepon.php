@@ -25,8 +25,6 @@
 
 <?= $this->section('content') ?>
 
-<?php /* Notifikasi ditampilkan lewat SweetAlert2 (lihat section scripts) */ ?>
-
 <div class="box box-primary">
     <div class="box-header with-border">
         <h3 class="box-title"><i class="fa fa-phone"></i> Daftar No HP <span class="badge bg-green" id="cnt">0</span></h3>
@@ -51,8 +49,6 @@
                     <tr>
                         <th>Perusahaan</th>
                         <th>No HP / Telepon</th>
-                        <th>Label</th>
-                        <th class="text-center" width="140">Terakhir dicek</th>
                         <th class="text-center" width="90">Aksi</th>
                     </tr>
                 </thead>
@@ -87,10 +83,6 @@
                     <label for="fNomor">No HP / Telepon <span class="text-danger">*</span></label>
                     <input type="text" id="fNomor" class="form-control" placeholder="0812-3456-7890 atau (021) 6914511" maxlength="30" autocomplete="off">
                 </div>
-                <div class="form-group">
-                    <label for="fLabel">Label <small class="text-muted">(opsional, mis. WhatsApp, Kantor)</small></label>
-                    <input type="text" id="fLabel" class="form-control" maxlength="100" autocomplete="off">
-                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
@@ -119,7 +111,6 @@ const API_BASE = '<?= base_url('data-kontak/telepon') ?>';
 const CSRF     = { header: '<?= csrf_header() ?>', hash: '<?= csrf_hash() ?>' };
 const NAMA     = 'No HP';
 
-/* DataTables dimuat otomatis bila layout belum menyediakannya */
 const DT_CSS = 'https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap.min.css';
 const DT_JS  = 'https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js';
 const DT_BS  = 'https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap.min.js';
@@ -164,7 +155,7 @@ async function siapkanDataTables() {
     return true;
 }
 
-/* ---------- API (JSON + CSRF) ---------- */
+/* ---------- API (JSON + CSRF, auto-refresh token) ---------- */
 async function api(path, body) {
     const post = body !== undefined;
     const headers = { 'X-Requested-With': 'XMLHttpRequest' };
@@ -176,12 +167,15 @@ async function api(path, body) {
         method: post ? 'POST' : 'GET', headers,
         body: post ? JSON.stringify(body) : undefined
     });
+    let json = null;
+    try { json = await res.json(); } catch (e) { /* bukan JSON */ }
+    if (json && json.csrf_hash) { CSRF.hash = json.csrf_hash; }
     if (!res.ok) {
         let m = 'HTTP ' + res.status;
-        try { m = (await res.json()).error || m; } catch (e) { /* abaikan */ }
+        if (json && json.error) m = json.error;
         throw new Error(m);
     }
-    return res.json();
+    return json;
 }
 
 /* ---------- sel tabel ---------- */
@@ -191,24 +185,13 @@ const kontakCell = (d, t, r) => {
     const sub = r.nama_perusahaan && r.nama_kontak ? '<br><small class="text-muted">' + esc(r.nama_kontak) + '</small>' : '';
     return '<strong>' + esc(main) + '</strong>' + sub;
 };
-const labelCell = (d, t) => t === 'display' ? (d ? esc(d) : '<span class="text-muted">—</span>') : (d || '');
-const checkCell = (d, t) => {
-    if (t !== 'display') return d || '';
-    if (!d) return '<span class="text-muted">Manual / belum dicek</span>';
-    const days = Math.floor((Date.now() - new Date(String(d).replace(' ', 'T')).getTime()) / 864e5);
-    return '<span class="label label-' + (days < 30 ? 'success' : 'default') + '" title="' + esc(d) + '">'
-         + (days <= 0 ? 'Hari ini' : days + ' hari lalu') + '</span>';
-};
-const yesCell = (d, t) => t === 'display'
-    ? (Number(d) === 1 ? '<span class="label label-success"><i class="fa fa-check"></i> Ya</span>' : '<span class="text-muted">—</span>')
-    : Number(d || 0);
 const aksiCell = () =>
     '<button type="button" class="btn btn-xs btn-warning btn-aksi" data-act="edit" title="Ubah"><i class="fa fa-pencil"></i></button>' +
     '<button type="button" class="btn btn-xs btn-danger btn-aksi" data-act="hapus" title="Hapus"><i class="fa fa-trash"></i></button>';
 
 async function mulai() {
     const $  = window.jQuery;
-    const Sw = await AppSwal.muat();   // SweetAlert2 (null bila gagal dimuat)
+    const Sw = await AppSwal.muat();
 
     AppSwal.flash(<?= json_encode($flashSwal, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>);
 
@@ -216,7 +199,7 @@ async function mulai() {
         if (Sw) Sw.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true, icon: icon, title: title });
     }
     function galat(judul, pesan, ikon) {
-        if (Sw) return Sw.fire(judul, pesan, ikon || 'error');
+        if (Sw) return Sw.fire({ icon: ikon || 'error', title: judul, text: pesan });
         alert(judul + ': ' + pesan);
     }
 
@@ -230,8 +213,6 @@ async function mulai() {
         columns: [
             { data: 'nama_perusahaan', render: kontakCell },
             { data: 'nomor', render: (d, t, r) => t === 'display' ? '<i class="fa fa-phone text-muted"></i> ' + esc(d) : d + ' ' + (r.nomor_normal || '') },
-            { data: 'label', render: labelCell },
-            { data: 'last_check', className: 'text-center', render: checkCell },
             { data: null, orderable: false, className: 'text-center', render: aksiCell }
         ]
     });
@@ -241,7 +222,7 @@ async function mulai() {
         try {
             const id   = Number($('#fKontak').val() || 0);
             const rows = await api('/data' + (id > 0 ? '?id_perusahaan=' + id : ''));
-            dt.clear().rows.add(rows).draw(false);
+            dt.clear().rows.add(rows).draw();
             $('#cnt').text(rows.length.toLocaleString('id-ID'));
         } catch (e) {
             galat('Gagal memuat data', e.message, 'error');
@@ -250,20 +231,19 @@ async function mulai() {
     $('#fKontak').on('change', load);
 
     /* ---------- form tambah / ubah ---------- */
-    let editId = 0;   // 0 = tambah
+    let editId = 0;
 
     function openForm(row) {
         editId = row ? row.id_kontak : 0;
         $('#mdlTitle').text((row ? 'Ubah ' : 'Tambah ') + NAMA);
         $('#mdlHeader').toggleClass('bg-yellow', !!row).toggleClass('bg-blue', !row);
         $('#btnSimpan').toggleClass('btn-warning', !!row).toggleClass('btn-primary', !row);
-        $('#mdl input[type=text], #mdl input[type=email]').val('');
+        $('#fNomor').val('');
 
         if (row) {
             $('#mKontak').val(String(row.id_perusahaan)).prop('disabled', true);
             $('#mKontakHint').show();
             $('#fNomor').val(row.nomor || '');
-            $('#fLabel').val(row.label || '');
         } else {
             $('#mKontak').prop('disabled', false);
             $('#mKontakHint').hide();
@@ -277,10 +257,7 @@ async function mulai() {
     $('#btnTambah').on('click', function () { openForm(null); });
 
     $('#btnSimpan').on('click', async function () {
-        const body = {
-            nomor: $('#fNomor').val(),
-            label: $('#fLabel').val()
-        };
+        const body = { nomor: $('#fNomor').val() };
         let path = '/simpan';
         if (editId) { path = '/perbarui/' + editId; }
         else        { body.id_perusahaan = Number($('#mKontak').val() || 0); }

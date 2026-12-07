@@ -221,3 +221,17 @@ $routes->post('data-kontak/history-ekspor/store', 'HistoryEkspor::store');
 $routes->get('data-kontak/history-ekspor/edit/(:num)', 'HistoryEkspor::edit/$1');
 $routes->post('data-kontak/history-ekspor/update/(:num)', 'HistoryEkspor::update/$1');
 $routes->get('data-kontak/history-ekspor/delete/(:num)', 'HistoryEkspor::delete/$1');
+
+$routes->get('extractor/auto',            'Extractor::auto');           // halaman menu Auto Extractor
+$routes->get('extractor/api/auto',        'Extractor::autoStatus');     // pengaturan + status
+$routes->post('extractor/api/auto',       'Extractor::autoSimpan');     // simpan pengaturan
+$routes->post('extractor/api/auto/jalan', 'Extractor::autoJalan');      // pindai sekarang
+// Tambahkan ke app/Config/Routes.php, DI SAMPING route analisis-ai yang sudah ada
+// (samakan namespace/grup dengan route 'analisis-ai' Anda, mis. kalau ada group 'admin\analyzer', taruh di dalamnya):
+// app/Config/Routes.php  -> ganti / tambahkan route analisis-ai berikut
+// (hapus route analisis-ai lama yang mengarah ke 'admin\analyzer\AnalisisAI::...'):
+
+$routes->get('analisis-ai',                'AnalisisAI::index');       // hanya mengarahkan ke halaman Data Kontak
+$routes->get('analisis-ai/antrean',        'AnalisisAI::getQueue');    // daftar perusahaan yang akan dianalisis
+$routes->post('analisis-ai/proses',        'AnalisisAI::processOne');  // analisis satu perusahaan (id lewat POST)
+$routes->post('analisis-ai/kontak/(:num)', 'AnalisisAI::kontak/$1');   // tombol tongkat ajaib per baris

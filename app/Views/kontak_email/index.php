@@ -186,9 +186,10 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
 <div class="kp-head">
     <p class="kp-sub">Daftar kontak perusahaan beserta kategori, status analisis produk AI, dan data penghubungnya.</p>
     <div class="kp-head-actions">
-        <a href="<?= site_url('analisis-ai') ?>" class="btn kp-btn kp-btn-outline-primary">
+        <button type="button" class="btn kp-btn kp-btn-outline-primary" id="btnAnalisisMassal"
+            data-toggle="modal" data-target="#modalAnalisisMassal">
             <i class="fa fa-cubes"></i> Analisis data
-        </a>
+        </button>
         <a href="<?= site_url('kontak/cek-semua-email') ?>" class="btn kp-btn kp-btn-outline-success" onclick="return confirm('Cek semua email sekarang? Proses ini mungkin memakan waktu.')">
             <i class="fa fa-envelope-square"></i> Cek Semua Email
         </a>
@@ -871,6 +872,42 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
             </div>
             <div class="modal-footer" id="azFooter" style="display:none">
                 <button type="button" class="btn kp-btn kp-btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ANALISIS MASSAL (tombol "Analisis data") -->
+<div class="modal fade kp-modal" id="modalAnalisisMassal" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"><i class="fa fa-cubes"></i> Analisis Produk dengan AI</h4>
+            </div>
+            <div class="modal-body">
+                <div id="amPilihan">
+                    <p class="kp-small" style="margin-top:0">Hasil produk disimpan ke data produk perusahaan (<code>tb_produk_perusahaan</code>). Produk yang sudah ada tidak dihapus.</p>
+                    <div class="radio"><label><input type="radio" name="amMode" value="selected" id="amModeSel"> Perusahaan yang dicentang (<span id="amCntSel">0</span>)</label></div>
+                    <div class="radio"><label><input type="radio" name="amMode" value="pending"> Belum dianalisis + yang gagal</label></div>
+                    <div class="radio"><label><input type="radio" name="amMode" value="failed"> Hanya yang gagal</label></div>
+                    <div class="radio"><label><input type="radio" name="amMode" value="all"> Semua perusahaan (analisis ulang)</label></div>
+                </div>
+
+                <div id="amProses" style="display:none">
+                    <div class="progress" style="margin-bottom:8px"><div class="progress-bar progress-bar-success" id="amBar" style="width:0%">0%</div></div>
+                    <div class="kp-small" id="amSub">Menyiapkan antrean...</div>
+                    <div class="kp-small" style="margin-top:6px">
+                        Sukses: <b id="amOk">0</b> &middot; Tanpa produk: <b id="amNop">0</b> &middot;
+                        Sumber kosong: <b id="amSkip">0</b> &middot; Gagal: <b id="amFail">0</b> &middot;
+                        Produk baru: <b id="amProduk">0</b>
+                    </div>
+                    <div class="az-logs" id="amLog" style="max-height:200px"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn kp-btn kp-btn-primary" id="amMulai"><i class="fa fa-play"></i> Mulai</button>
+                <button type="button" class="btn kp-btn kp-btn-secondary" id="amStop" style="display:none"><i class="fa fa-stop"></i> Hentikan</button>
+                <button type="button" class="btn kp-btn kp-btn-secondary" id="amTutup" data-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -1844,6 +1881,11 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                     isi = '<div class="az-result">AI menyimpulkan: tidak ada produk fisik yang dijual.</div>';
                 } else {
                     isi = '<div class="az-result">' + esc(json.formatted_text || 'Tidak ada hasil.') + '</div>';
+                    if (typeof json.produk_total !== 'undefined') {
+                        isi += '<div class="kp-small" style="margin-top:8px"><i class="fa fa-database"></i> ' +
+                            esc(json.produk_tersimpan) + ' produk baru masuk ke data produk perusahaan, ' +
+                            esc(json.produk_dilewati) + ' sudah ada (total ' + esc(json.produk_total) + ').</div>';
+                    }
                 }
                 if (json.is_perlu_diperiksa) {
                     judul = 'Selesai, Perlu Diperiksa';
@@ -1851,7 +1893,7 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 azSet('success', judul, sub, isi + azLogs(json.logs));
 
                 // ----- Perbarui baris tabel langsung -----
-                $tr.find('.js-status').html(azBadge(json.status, json.is_perlu_diperiksa));
+                $tr.find('.js-status').html(azBadge(json.status_kode || json.status, json.is_perlu_diperiksa));
 
                 var teks = json.formatted_text || '';
                 $tr.find('.js-produk').html(
@@ -1867,5 +1909,148 @@ $adaFilter = ($cari !== '') || ($kategoriDipilih !== '') || ($statusDipilih !== 
                 $btn.prop('disabled', false);
             });
     });
+
+    // ---------- Analisis AI massal (tombol "Analisis data") ----------
+    var AM_QUEUE = '<?= site_url('analisis-ai/antrean') ?>';
+    var AM_PROSES = '<?= site_url('analisis-ai/proses') ?>';
+    var amJalan = false, amStop = false, amQueue = [], amC = {};
+
+    function amDicentang() {
+        return $('.row-select:checked').map(function() { return this.value; }).get();
+    }
+
+    function amLog(teks, err) {
+        var $l = $('#amLog');
+        $l.append('<div' + (err ? ' style="color:#842029"' : '') + '>&rsaquo; ' + esc(teks) + '</div>');
+        $l.scrollTop($l[0].scrollHeight);
+    }
+
+    function amTampil() {
+        $('#amOk').text(amC.ok); $('#amNop').text(amC.nop); $('#amSkip').text(amC.skip);
+        $('#amFail').text(amC.fail); $('#amProduk').text(amC.produk);
+        var persen = amQueue.length ? Math.round(amC.selesai / amQueue.length * 100) : 0;
+        $('#amBar').css('width', persen + '%').text(persen + '%');
+    }
+
+    function amSelesai(pesan) {
+        amJalan = false;
+        $('#amStop').hide();
+        $('#amTutup').prop('disabled', false).text(amC.selesai > 0 ? 'Tutup & muat ulang' : 'Tutup');
+        $('#amMulai').hide();
+        $('#amSub').text(pesan || ('Selesai: ' + amC.selesai + ' dari ' + amQueue.length + ' perusahaan diproses.'));
+        $('#amBar').removeClass('active progress-bar-striped');
+    }
+
+    $('#modalAnalisisMassal').on('show.bs.modal', function() {
+        if (amJalan) return;
+        var n = amDicentang().length;
+        $('#amCntSel').text(n);
+        $('#amModeSel').prop('disabled', n === 0);
+        $('input[name=amMode][value=' + (n > 0 ? 'selected' : 'pending') + ']').prop('checked', true);
+        $('#amPilihan').show(); $('#amProses').hide(); $('#amLog').empty();
+        $('#amMulai').show().prop('disabled', false); $('#amStop').hide();
+        $('#amTutup').prop('disabled', false).text('Tutup');
+        amC = {ok: 0, nop: 0, skip: 0, fail: 0, produk: 0, selesai: 0}; amQueue = []; amTampil();
+    });
+
+    $('#modalAnalisisMassal').on('hidden.bs.modal', function() {
+        if (amC.selesai > 0) location.reload();
+    });
+
+    $('#amStop').on('click', function() {
+        amStop = true;
+        $(this).prop('disabled', true);
+        $('#amSub').text('Menghentikan setelah perusahaan ini selesai...');
+    });
+
+    $('#amMulai').on('click', function() {
+        if (amJalan) return;
+        var mode = $('input[name=amMode]:checked').val();
+        if (!mode) return;
+        if (mode === 'all' && !confirm('Analisis ulang SEMUA perusahaan? Ini memakai kuota AI dan bisa lama.')) return;
+
+        var url = AM_QUEUE + '?mode=' + encodeURIComponent(mode);
+        if (mode === 'selected') url += '&ids=' + encodeURIComponent(amDicentang().join(','));
+
+        amJalan = true; amStop = false;
+        amC = {ok: 0, nop: 0, skip: 0, fail: 0, produk: 0, selesai: 0};
+        $('#amPilihan').hide(); $('#amProses').show(); $('#amLog').empty();
+        $('#amMulai').hide(); $('#amStop').show().prop('disabled', false);
+        $('#amTutup').prop('disabled', true);
+        $('#amBar').addClass('progress-bar-striped active');
+        $('#amSub').text('Memuat antrean...');
+
+        fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}})
+            .then(function(r) { return r.json(); })
+            .then(function(j) {
+                if (!j.success) { amLog(j.message || 'Gagal memuat antrean.', true); amSelesai('Dibatalkan.'); return; }
+                amQueue = j.queue || [];
+                if (!amQueue.length) { amSelesai('Tidak ada perusahaan yang perlu dianalisis.'); return; }
+                amTampil();
+                amLangkah(0);
+            })
+            .catch(function(e) { amLog(e.message || 'Kesalahan jaringan.', true); amSelesai('Dibatalkan.'); });
+    });
+
+    function amLangkah(i) {
+        if (amStop) { amSelesai('Dihentikan. ' + amC.selesai + ' dari ' + amQueue.length + ' diproses.'); return; }
+        if (i >= amQueue.length) { amSelesai(); return; }
+
+        var c = amQueue[i];
+        $('#amSub').text('(' + (i + 1) + '/' + amQueue.length + ') Menganalisis: ' + (c.nama_perusahaan || ('#' + c.id)));
+
+        var body = new URLSearchParams();
+        body.append('id', c.id);
+        body.append(csrfTokenName, csrfHash);
+
+        var lanjut = true;
+        fetch(AM_PROSES, {
+                method: 'POST',
+                headers: {'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrfHash, 'Accept': 'application/json'},
+                body: body
+            })
+            .then(function(r) {
+                return r.json().catch(function() { throw new Error('Server mengembalikan status ' + r.status + ' (bukan JSON).'); });
+            })
+            .then(function(json) {
+                updateCsrf(json);
+                var nama = c.nama_perusahaan || ('#' + c.id);
+                amC.selesai++;
+
+                if (!json.success) {
+                    amC.fail++;
+                    amLog(nama + ': ' + (json.error || 'gagal'), true);
+                    if (json.quota_exceeded) { lanjut = false; amLog('Kuota AI habis, antrean dihentikan.', true); }
+                } else if (json.skipped) {
+                    amC.skip++; amLog(nama + ': sumber kosong, dilewati');
+                } else if (json.no_product) {
+                    amC.nop++; amLog(nama + ': tidak ada produk fisik');
+                } else {
+                    amC.ok++;
+                    amC.produk += parseInt(json.produk_tersimpan || 0, 10);
+                    amLog(nama + ': ' + (json.produk_tersimpan || 0) + ' produk baru (total ' + (json.produk_total || 0) + ')');
+                }
+
+                // perbarui baris di tabel bila perusahaan ini tampil di halaman
+                var $tr = $('tr[data-id="' + c.id + '"]');
+                if ($tr.length) {
+                    $tr.find('.js-status').html(azBadge(json.status_kode || json.status, json.is_perlu_diperiksa));
+                    if (json.success && !json.skipped) {
+                        var teks = json.formatted_text || '';
+                        $tr.find('.js-produk').html(teks ? '<div class="kp-produk">' + esc(teks) + '</div>' :
+                            '<span class="kp-muted"><em>Belum ada hasil analisis.</em></span>');
+                    }
+                }
+            })
+            .catch(function(err) {
+                amC.selesai++; amC.fail++;
+                amLog((c.nama_perusahaan || ('#' + c.id)) + ': ' + (err.message || 'kesalahan jaringan'), true);
+            })
+            .finally(function() {
+                amTampil();
+                if (!lanjut) { amSelesai('Dihentikan: kuota AI habis.'); return; }
+                setTimeout(function() { amLangkah(i + 1); }, 1500);
+            });
+    }
 </script>
 <?= $this->endSection() ?>

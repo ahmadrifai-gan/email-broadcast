@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use App\Libraries\AutoExtract;
 use App\Libraries\ContactStore;
 use App\Libraries\EmailExtractor;
 use App\Libraries\JobTracker;
@@ -28,6 +29,9 @@ use CodeIgniter\CLI\CLI;
  *     Bila tercapai, proses MENUNGGU sampai pukul 00.00 lalu lanjut sendiri (selama belum lewat batas durasi).
  *   - berhenti jika: semua selesai | token habis (mode total) | kuota harian habis | durasi habis | dihentikan
  *
+ * AUTO EXTRACTOR: saat tidak ada job, worker memindai tb_perusahaan sendiri (lihat AutoExtract)
+ *   dan membuat job untuk kontak: email kosong + website ada + last_check kosong / > 30 hari.
+ *
  * Jalankan:  php spark emails:work
  */
 class EmailWorker extends BaseCommand
@@ -41,6 +45,7 @@ class EmailWorker extends BaseCommand
     private const RATE_RETRY_MAX = 3;
 
     private string $fatalMessage = '';
+    private int $lastAutoScan    = 0;
 
     // konteks job yang sedang berjalan
     private JobModel $jobs;
@@ -75,6 +80,7 @@ class EmailWorker extends BaseCommand
             try {
                 $job = $this->pickJob($this->jobs);
                 if ($job === null) {
+                    $this->autoTick();
                     sleep(3);
                     continue;
                 }
@@ -86,6 +92,30 @@ class EmailWorker extends BaseCommand
                 } catch (\Throwable $e2) {
                 }
                 sleep(5);
+            }
+        }
+    }
+
+    /** Pindai data baru / kedaluwarsa (> 30 hari) dan buat job otomatis. Hanya dipanggil saat worker menganggur. */
+    private function autoTick(): void
+    {
+        try {
+            $s     = AutoExtract::settings($this->jobs->db);
+            $every = max(10, (int) $s['scan_seconds']);
+            if (time() - $this->lastAutoScan < $every) {
+                return;
+            }
+            $this->lastAutoScan = time();
+
+            $r = AutoExtract::tick($this->jobs->db);
+            if (! empty($r['created'])) {
+                CLI::write('[' . date('H:i:s') . "] AUTO: job #{$r['job_id']} dibuat, {$r['queued']} kontak", 'cyan');
+            }
+        } catch (\Throwable $e) {
+            CLI::error('[' . date('H:i:s') . '] Auto extractor: ' . $e->getMessage());
+            try {
+                $this->jobs->db->reconnect();
+            } catch (\Throwable $e2) {
             }
         }
     }
@@ -536,7 +566,8 @@ class EmailWorker extends BaseCommand
         }
 
         $hasEmail = trim((string) ($row['email'] ?? '')) !== '';
-        $website  = EmailExtractor::normalizeWebsite($row['website'] ?? null);
+        // website: kolom tb_perusahaan.website, cadangan tabel tb_website_perusahaan
+        $website  = AutoExtract::websiteFor($kontak->db, $kontakId, $row['website'] ?? null);
 
         if ($hasEmail) {
             $this->finish($kontakId, 'done', 'Sudah punya email');

@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\AutoExtract;
 use App\Libraries\ContactStore;
 use App\Libraries\EmailExtractor;
 use App\Libraries\JobTracker;
@@ -42,6 +43,12 @@ class Extractor extends Controller
     public function cari()
     {
         return view('extractor/cari_email');
+    }
+
+    /** Halaman AUTO EXTRACTOR: pengaturan & status pencarian otomatis. */
+    public function auto()
+    {
+        return view('extractor/auto');
     }
 
     /** Halaman DETAIL sebuah proses: progres, token per batch, hasil per kontak. */
@@ -429,7 +436,7 @@ class Extractor extends Controller
                 $r = $byId[$id] ?? null;
                 if (! $r) { $skipped++; continue; }
                 $hasEmail = trim((string) ($r['email'] ?? '')) !== '';
-                $hasWeb   = EmailExtractor::normalizeWebsite($r['website'] ?? null) !== null;
+                $hasWeb   = AutoExtract::websiteFor($this->kontak->db, $id, $r['website'] ?? null) !== null;
                 if ($hasEmail || ! $hasWeb) { $skipped++; continue; }
                 if (! $force && ContactStore::isFresh($r['last_check'] ?? null)) { $recent++; $skipped++; continue; }
                 $valid[] = $id;
@@ -648,6 +655,63 @@ class Extractor extends Controller
                 return $this->response->setStatusCode(422)->setJSON(['error' => 'Email tidak bisa dipakai (kontak sudah punya email / email sudah dipakai kontak lain)']);
             }
             return $this->response->setJSON(['ok' => true]);
+        } catch (\Throwable $e) {
+            return $this->response->setStatusCode(500)->setJSON(['error' => $e->getMessage()]);
+        }
+    }
+
+    /* ==================================================================
+       AUTO EXTRACTOR
+       ================================================================== */
+
+    /** Pengaturan + status auto extractor (API key TIDAK pernah dikirim ke browser). */
+    public function autoStatus()
+    {
+        try {
+            $db = $this->jobs->db;
+            $s  = AutoExtract::settings($db);
+            $hasKey = trim((string) $s['api_key']) !== '' || env('GEMINI_API_KEY', '') !== '';
+            unset($s['api_key']);
+
+            $active = $db->table('extract_jobs')->select('id_extract_job, status, message, processed_count, site_ids')
+                ->whereIn('status', ['queued', 'running'])->orderBy('id_extract_job', 'DESC')->get(1)->getRowArray();
+            if ($active) {
+                $active['total'] = count(json_decode((string) $active['site_ids'], true) ?: []);
+                unset($active['site_ids']);
+            }
+
+            return $this->response->setJSON([
+                'settings'     => $s,
+                'has_key'      => $hasKey,
+                'worker'       => (bool) cache('extractor_heartbeat'),
+                'menunggu'     => AutoExtract::countEligible($db, (int) $s['retry_hours']),
+                'stale_days'   => ContactStore::STALE_DAYS,
+                'job_aktif'    => $active,
+                'token_hari_ini' => JobTracker::tokensToday($db),
+                'models'       => $this->availableModels,
+            ]);
+        } catch (\Throwable $e) {
+            return $this->response->setStatusCode(500)->setJSON(['error' => $e->getMessage()]);
+        }
+    }
+
+    public function autoSimpan()
+    {
+        try {
+            $json = $this->request->getJSON(true) ?: [];
+            $s    = AutoExtract::save($json, $this->jobs->db);
+            unset($s['api_key']);
+            return $this->response->setJSON(['ok' => true, 'settings' => $s]);
+        } catch (\Throwable $e) {
+            return $this->response->setStatusCode(500)->setJSON(['error' => 'Gagal menyimpan: ' . $e->getMessage()]);
+        }
+    }
+
+    /** Pindai SEKARANG (tanpa menunggu worker memindai sendiri). Worker tetap harus aktif untuk memproses. */
+    public function autoJalan()
+    {
+        try {
+            return $this->response->setJSON(AutoExtract::tick($this->jobs->db, true));
         } catch (\Throwable $e) {
             return $this->response->setStatusCode(500)->setJSON(['error' => $e->getMessage()]);
         }
